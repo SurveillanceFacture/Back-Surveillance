@@ -58,14 +58,22 @@ public class CorrecaoService
         var agora = DateTime.UtcNow;
         var hashErp = HashJson(erpNode);
 
-        var comparacao = new Comparacao(loja.LojaId, usuarioId, ChaveDfe.Normalizar(nota.ChaveAcesso), HashNota(nota));
+        var comparacao = new Comparacao(
+            loja.LojaId, usuarioId, ChaveDfe.Normalizar(nota.ChaveAcesso), HashNota(nota),
+            nota.NumeroNota, nota.Serie, Loja.NormalizarCnpj(nota.CnpjEmitente), nota.ValorTotal,
+            nota.DataEmissao, transcricao.Resumo, transcricao.ResumoPorIa);
 
-        foreach (var a in analise.Divergencias)
+        for (var i = 0; i < analise.Divergencias.Count; i++)
         {
-            var d = a.Divergencia;
+            var d = analise.Divergencias[i].Divergencia;
+            var itemNota = nota.Itens.FirstOrDefault(x => x.NumeroItem == d.NumeroItem);
+
             comparacao.AdicionarDivergencia(
                 d.NumeroItem ?? 0, d.CodigoProduto, d.Ean, d.CampoComparado,
-                d.ValorXML, d.ValorERP, GravidadeParser.Converter(d.Gravidade));
+                d.ValorXML, d.ValorERP, GravidadeParser.Converter(d.Gravidade),
+                itemNota?.CFOP,
+                transcricao.Itens[i].Texto, transcricao.Itens[i].PorIa,
+                analise.Divergencias[i].MotivoSemCorrecao);
         }
 
         _db.Comparacoes.Add(comparacao);

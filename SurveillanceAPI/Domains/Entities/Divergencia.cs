@@ -18,6 +18,10 @@ public class Divergencia
     public Guid? ResolvidoPorUsuarioId { get; private set; }
     public DateTime? DataResolucao { get; private set; }
     public string? Observacao { get; private set; }
+    public string? Cfop { get; private set; }
+    public string? Transcricao { get; private set; }
+    public bool TranscricaoGeradaPorIa { get; private set; }
+    public string? MotivoSemCorrecao { get; private set; }
 
     public Comparacao Comparacao { get; private set; } = null!;
     public Usuario? ResolvidoPorUsuario { get; private set; }
@@ -49,9 +53,16 @@ public class Divergencia
 
     // Usado pela análise de documento: guarda também o item, o EAN e o valor do ERP.
     internal Divergencia(int numeroItem, string? codigoProduto, string? ean, string campo,
-                         string? valorXml, string? valorErp, GravidadeDivergencia gravidade)
+                         string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
+                         string? cfop = null,
+                         string? transcricao = null, bool transcricaoGeradaPorIa = false,
+                         string? motivoSemCorrecao = null)
         : this(campo, valorXml, gravidade)
     {
+        Cfop = string.IsNullOrWhiteSpace(cfop) ? null : cfop.Trim();
+        Transcricao = transcricao is { Length: > 4000 } ? transcricao[..4000] : transcricao;
+        TranscricaoGeradaPorIa = transcricaoGeradaPorIa;
+        MotivoSemCorrecao = string.IsNullOrWhiteSpace(motivoSemCorrecao) ? null : motivoSemCorrecao.Trim();
         NumeroItem = numeroItem;
         CodigoProduto = codigoProduto?.Trim();
         Ean = ean?.Trim();

@@ -90,6 +90,21 @@ public class LojaRepository : ILojaRepository
         _db.Lojas.AnyAsync(l => l.StatusLoja &&
                                 (l.AuditorUsuarioId == usuarioId || l.GerenteUsuarioId == usuarioId), ct);
     
+    public async Task<IReadOnlyList<Loja>> ListarAtivasPorUsuariosAsync(
+        IReadOnlyCollection<Guid> usuarioIds, CancellationToken ct)
+    {
+        if (usuarioIds.Count == 0) return [];
+
+        var ids = usuarioIds.ToList();
+
+        return await _db.Lojas
+            .AsNoTracking()
+            .Where(l => l.StatusLoja && (ids.Contains(l.AuditorUsuarioId) || ids.Contains(l.GerenteUsuarioId)))
+            .OrderBy(l => l.RazaoSocial)
+            .ThenBy(l => l.LojaId)
+            .ToListAsync(ct);
+    }
+
     public void Adicionar(Loja loja) => _db.Lojas.Add(loja);
 
     public async Task SalvarAsync(CancellationToken ct)

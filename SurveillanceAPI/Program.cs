@@ -28,8 +28,7 @@ using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Em hospedagem na nuvem a API fica atrás de proxy/load balancer. Sem isto, RemoteIpAddress é o IP do proxy
-// e o rate limit passa a valer para TODOS os usuários juntos. Só habilite se a API NÃO for exposta direto à internet.
+
 var usarForwardedHeaders = builder.Configuration.GetValue<bool>("ForwardedHeaders:Habilitado");
 if (usarForwardedHeaders)
 {
@@ -136,6 +135,9 @@ builder.Services.AddHttpClient<IGroqChatClient, GroqChatClient>((sp, client) =>
 builder.Services.AddScoped<ITranscritorDivergencias, TranscritorDivergencias>();
 builder.Services.AddScoped<AnalisadorDocumento>();
 builder.Services.AddScoped<CorrecaoService>();
+builder.Services.AddScoped<DivergenciaService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DiagnosticoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddProblemDetails();
 
@@ -250,23 +252,21 @@ static void AdicionarPoliticaPorIp(RateLimiterOptions o, string nome, int permit
             Window = janela
         }));
 
-// Tokens emitidos antes da última troca de senha deixam de valer.
+
 static bool SenhaAlteradaDepoisDoToken(Usuario u, DateTime? emitidoEm)
 {
     if (u.SenhaAlteradaEm is not { } alteradaEm)
         return false;
 
-    // Sem 'iat' não há como provar que o token é posterior à troca: nega.
+    
     if (emitidoEm is null)
         return true;
 
-    // O 'iat' tem precisão de segundos; trunca a data da troca para não derrubar
-    // um token emitido no mesmo segundo, logo depois da troca.
+   
     var limite = alteradaEm.Ticks - alteradaEm.Ticks % TimeSpan.TicksPerSecond;
     return emitidoEm.Value.Ticks < limite;
 }
 
-// Por usuário autenticado (o rate limiter roda depois do UseAuthorization); sem login, cai no IP.
 static void AdicionarPoliticaPorUsuario(RateLimiterOptions o, string nome, int permitir, TimeSpan janela) =>
     o.AddPolicy(nome, ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)

@@ -16,6 +16,9 @@ public interface ILojaRepository
         string? busca, Guid? lojaAtualId, int limite, CancellationToken ct);
     
     Task<bool> UsuarioVinculadoAsync(Guid usuarioId, CancellationToken ct);
+
+    // Lojas ativas em que algum dos usuários é auditor ou gerente (uma consulta para a página inteira).
+    Task<IReadOnlyList<Loja>> ListarAtivasPorUsuariosAsync(IReadOnlyCollection<Guid> usuarioIds, CancellationToken ct);
     
     void Adicionar(Loja loja);
     Task SalvarAsync(CancellationToken ct);
