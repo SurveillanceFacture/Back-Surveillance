@@ -61,7 +61,7 @@ public class CorrecaoService
         var comparacao = new Comparacao(
             loja.LojaId, usuarioId, ChaveDfe.Normalizar(nota.ChaveAcesso), HashNota(nota),
             nota.NumeroNota, nota.Serie, Loja.NormalizarCnpj(nota.CnpjEmitente), nota.ValorTotal,
-            nota.DataEmissao, transcricao.Resumo, transcricao.ResumoPorIa);
+            nota.DataEmissao, transcricao.Resumo, transcricao.ResumoPorIa, nota.NomeEmitente);
 
         for (var i = 0; i < analise.Divergencias.Count; i++)
         {
@@ -130,7 +130,7 @@ public class CorrecaoService
                 NumeroItem = d.NumeroItem,
                 Ean = d.Ean,
                 Campo = d.CampoComparado,
-                Gravidade = d.Gravidade,
+                Gravidade = GravidadeParser.Converter(d.Gravidade),
                 ValorXml = d.ValorXML,
                 ValorErp = d.ValorERP,
                 Transcricao = transcricao.Itens[i].Texto,
@@ -290,7 +290,7 @@ public class CorrecaoService
                     NumeroItem = a.Divergencia.NumeroItem,
                     Ean = a.Divergencia.Ean,
                     Campo = a.Divergencia.CampoComparado,
-                    Gravidade = a.Divergencia.Gravidade
+                    Gravidade = GravidadeParser.Converter(a.Divergencia.Gravidade)
                 })
                 .ToList(),
             ErpCorrigido = copia
@@ -355,7 +355,7 @@ public class CorrecaoService
                 NumeroItem = a.Divergencia.NumeroItem,
                 Ean = a.Divergencia.Ean,
                 Campo = a.Divergencia.CampoComparado,
-                Gravidade = a.Divergencia.Gravidade
+                Gravidade = GravidadeParser.Converter(a.Divergencia.Gravidade)
             }).ToList()
         };
     }

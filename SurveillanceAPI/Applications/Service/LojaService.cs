@@ -39,6 +39,7 @@ public class LojaService
         await ValidarGerenteAsync(gerenteId, null, ct);
 
         var loja = new Loja(dto.RazaoSocial, dto.Cnpj, auditorId, gerenteId, adminId);
+        loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
         
 
         _lojas.Adicionar(loja);
@@ -64,8 +65,29 @@ public class LojaService
         loja.AlterarRazaoSocial(dto.RazaoSocial);
         loja.TrocarAuditor(auditorId);
         loja.TrocarGerente(gerenteId);
+        loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
 
         await _lojas.SalvarAsync(ct);
+        return Mapear(loja);
+    }
+
+    /// <summary>
+    /// Só o gerente da própria loja define a meta (auditor e administrador apenas leem).
+    /// Loja de outro gerente responde "não encontrada", como na consulta.
+    /// </summary>
+    public async Task<LerLojaDto> DefinirMetaAsync(Guid id, int? metaMensalNotas, Guid gerenteId, CancellationToken ct)
+    {
+        var loja = await _lojas.ObterPorIdAsync(id, ct);
+
+        if (loja is null || loja.GerenteUsuarioId != gerenteId)
+            throw new DomainException.NaoEncontradoException("Loja não encontrada.");
+
+        if (!loja.StatusLoja)
+            throw new DomainException("A loja está desativada.");
+
+        loja.DefinirMeta(metaMensalNotas);
+        await _lojas.SalvarAsync(ct);
+
         return Mapear(loja);
     }
 
@@ -101,7 +123,7 @@ public class LojaService
             throw new DomainException("Perfil sem acesso às lojas.");
 
         var (itens, total) = await _lojas.ListarAsync(
-            filtro.Busca, filtro.Ativo, auditorId, gerenteId, filtro.Pagina, filtro.Tamanho, ct);
+            filtro.Busca, filtro.Ativo, filtro.Rede, auditorId, gerenteId, filtro.Pagina, filtro.Tamanho, ct);
 
         return new PaginaDto<LerLojaDto>
         {
@@ -185,6 +207,10 @@ public class LojaService
         {
             UsuarioId = l.GerenteUsuarioId,
             Nome = l.Gerente?.NomeUsuario ?? ""
-        }
+        },
+        Rede = l.Rede,
+        Cidade = l.Cidade,
+        Uf = l.Uf,
+        MetaMensalNotas = l.MetaMensalNotas
     };
 }

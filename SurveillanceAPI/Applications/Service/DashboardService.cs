@@ -52,6 +52,9 @@ public class DashboardService
             })
             .ToList();
 
+        var metaMensal = await MetaMensalAsync(usuarioId, filtro.LojaId, ct);
+        int? metaPeriodo = metaMensal is null ? null : metaMensal.Value * MesesDoPeriodo(filtro.Periodo);
+
         return new DashboardResumoDto
         {
             Periodo = filtro.Periodo,
@@ -66,7 +69,11 @@ public class DashboardService
             NotasComDivergencias = analisadas - validadas,
             TotalDivergencias = totalDivergencias,
             DivergenciasAbertas = abertas,
-            PorGravidade = gravidades
+            PorGravidade = gravidades,
+            MetaNotas = metaPeriodo,
+            PercentualMeta = metaPeriodo is > 0
+                ? (decimal?)Math.Round(analisadas * 100m / metaPeriodo.Value, 1)
+                : null
         };
     }
 
@@ -87,6 +94,7 @@ public class DashboardService
             .Select(d => d.DataDeteccao)
             .ToListAsync(ct);
 
+        var metaMensal = await MetaMensalAsync(usuarioId, filtro.LojaId, ct);
         var meses = new List<EvolucaoMesDto>();
         for (var m = new DateTime(inicio.Year, inicio.Month, 1, 0, 0, 0, DateTimeKind.Utc);
              m <= fim;
@@ -99,7 +107,8 @@ public class DashboardService
                 Mes = $"{m:yyyy-MM}",
                 NotasAnalisadas = doMes.Count,
                 NotasValidadas = doMes.Count(n => n.Validada),
-                Divergencias = datasDivergencias.Count(d => d.Year == m.Year && d.Month == m.Month)
+                Divergencias = datasDivergencias.Count(d => d.Year == m.Year && d.Month == m.Month),
+                Meta = metaMensal
             });
         }
 
@@ -107,6 +116,25 @@ public class DashboardService
     }
 
     // ------------------------------------------------------------------ apoio
+
+    private static int MesesDoPeriodo(PeriodoDashboard periodo) => periodo switch
+    {
+        PeriodoDashboard.Trimestre => 3,
+        PeriodoDashboard.Semestre => 6,
+        _ => 1
+    };
+
+    // Soma das metas mensais das lojas ativas do auditor (ou só da loja filtrada). null = ninguém definiu meta.
+    private async Task<int?> MetaMensalAsync(Guid usuarioId, Guid? lojaId, CancellationToken ct)
+    {
+        var q = _db.Lojas.AsNoTracking()
+            .Where(l => l.AuditorUsuarioId == usuarioId && l.StatusLoja && l.MetaMensalNotas != null);
+
+        if (lojaId.HasValue) q = q.Where(l => l.LojaId == lojaId.Value);
+
+        var metas = await q.Select(l => l.MetaMensalNotas!.Value).ToListAsync(ct);
+        return metas.Count == 0 ? null : metas.Sum();
+    }
 
     private static (DateTime Inicio, DateTime Fim) Intervalo(PeriodoDashboard periodo)
     {

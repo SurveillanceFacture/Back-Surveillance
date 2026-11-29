@@ -66,6 +66,7 @@ public class DiagnosticoDto
     public int NumeroNota { get; init; }
     public int Serie { get; init; }
     public string? CnpjEmitente { get; init; }
+    public string? NomeEmitente { get; init; }
     public DateTime DataComparacao { get; init; }
 
     [JsonConverter(typeof(JsonStringEnumConverter))]

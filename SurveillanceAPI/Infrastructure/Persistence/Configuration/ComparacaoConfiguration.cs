@@ -17,6 +17,7 @@ public class ComparacaoConfiguration : IEntityTypeConfiguration<Comparacao>
         builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(c => c.DataComparacao).IsRequired();
         builder.Property(c => c.CnpjEmitente).HasMaxLength(14);
+        builder.Property(c => c.NomeEmitente).HasMaxLength(150);
         builder.Property(c => c.ValorTotalNota).HasPrecision(18, 2);
         builder.Property(c => c.Resumo).HasMaxLength(4000);
 

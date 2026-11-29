@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using SurveillanceAPI.Domains;
+using System.Globalization;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
@@ -21,7 +22,7 @@ namespace SurveillanceAPI.Services.Regras
                     Ean = ItemXML.Ean,
                     ValorXML = ItemXML.ValorUnitario.ToString(CultureInfo.InvariantCulture),
                     ValorERP = ItemERP.ValorUnitario.ToString(CultureInfo.InvariantCulture),
-                    Gravidade = "Critica",
+                    Gravidade = nameof(GravidadeDivergencia.Critica),
                     DataDeteccao = DateTimeOffset.UtcNow
                 };
             }

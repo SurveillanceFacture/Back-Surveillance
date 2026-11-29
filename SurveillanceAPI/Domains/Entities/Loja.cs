@@ -9,6 +9,12 @@ namespace SurveillanceAPI.Domains
         public string Cnpj { get; private set; } = null!;
         public DateTime DataCriacao { get; private set; }
         public bool StatusLoja { get; private set; } = true;
+
+        // Agrupamento por rede (texto livre, sem entidade própria), localização e meta de notas por mês.
+        public string? Rede { get; private set; }
+        public string? Cidade { get; private set; }
+        public string? Uf { get; private set; }
+        public int? MetaMensalNotas { get; private set; }
         
         public Guid AuditorUsuarioId { get; private set; }
         public Guid GerenteUsuarioId { get; private set; }
@@ -80,6 +86,42 @@ namespace SurveillanceAPI.Domains
                 throw new DomainException("Razão social muito longa.");
 
             RazaoSocial = razaoSocial.Trim();
+        }
+
+        private static readonly HashSet<string> UfsValidas = new(StringComparer.Ordinal)
+        {
+            "AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI",
+            "RJ","RN","RS","RO","RR","SC","SP","SE","TO"
+        };
+
+        public void DefinirMeta(int? metaMensalNotas)
+        {
+            if (metaMensalNotas is < 0 or > 1_000_000)
+                throw new DomainException("Meta mensal inválida.");
+
+            MetaMensalNotas = metaMensalNotas;
+        }
+
+        public void DefinirLocalizacao(string? rede, string? cidade, string? uf)
+        {
+            var ufLimpa = LimparTexto(uf, 2, "UF")?.ToUpperInvariant();
+            if (ufLimpa is not null && !UfsValidas.Contains(ufLimpa))
+                throw new DomainException("UF inválida.");
+
+            Rede = LimparTexto(rede, 100, "Rede");
+            Cidade = LimparTexto(cidade, 100, "Cidade");
+            Uf = ufLimpa;
+        }
+
+        private static string? LimparTexto(string? valor, int maximo, string campo)
+        {
+            if (string.IsNullOrWhiteSpace(valor)) return null;
+
+            var limpo = valor.Trim();
+            if (limpo.Length > maximo)
+                throw new DomainException($"{campo} excede {maximo} caracteres.");
+
+            return limpo;
         }
 
         public void Desativar() => StatusLoja = false;

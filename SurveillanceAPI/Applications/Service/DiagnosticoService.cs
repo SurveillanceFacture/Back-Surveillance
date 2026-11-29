@@ -52,6 +52,7 @@ public class DiagnosticoService
             NumeroNota = comparacao.NumeroNota,
             Serie = comparacao.Serie,
             CnpjEmitente = comparacao.CnpjEmitente,
+            NomeEmitente = comparacao.NomeEmitente,
             DataComparacao = comparacao.DataComparacao,
             StatusComparacao = comparacao.Status,
             Resumo = comparacao.Resumo,

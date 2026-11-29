@@ -44,6 +44,7 @@ public class DivergenciaListaItemDto
 
     public int NumeroNota { get; init; }
     public string? CnpjEmitente { get; init; }
+    public string? NomeEmitente { get; init; }
     public string ChaveAcesso { get; init; } = string.Empty;
     public string? Cfop { get; init; }
     public DateTime DataDeteccao { get; init; }

@@ -82,6 +82,7 @@ public class DivergenciaService
                 Ean = d.Ean,
                 NumeroNota = d.Comparacao.NumeroNota,
                 CnpjEmitente = d.Comparacao.CnpjEmitente,
+                NomeEmitente = d.Comparacao.NomeEmitente,
                 ChaveAcesso = d.Comparacao.ChaveDocumento,
                 Cfop = d.Cfop,
                 DataDeteccao = d.DataDeteccao
@@ -118,6 +119,7 @@ public class DivergenciaService
                 Serie = d.Comparacao.Serie,
                 ValorTotalNota = d.Comparacao.ValorTotalNota,
                 CnpjEmitente = d.Comparacao.CnpjEmitente,
+                NomeEmitente = d.Comparacao.NomeEmitente,
                 ChaveAcesso = d.Comparacao.ChaveDocumento,
                 Cfop = d.Cfop,
                 DataDeteccao = d.DataDeteccao,

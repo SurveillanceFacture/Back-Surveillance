@@ -14,4 +14,7 @@ public class FiltroLojaDto
     public string? Busca { get; init; }      // feito para aceitar o nome(razao social, cnpj) 
 
     public bool? Ativo { get; init; }
+    
+    [StringLength(100)]
+    public string? Rede { get; init; }
 }

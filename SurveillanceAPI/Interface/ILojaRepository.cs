@@ -9,7 +9,7 @@ public interface ILojaRepository
     Task<bool> GerenteVinculadoAsync(Guid gerenteId, Guid? ignorarLojaId, CancellationToken ct);
 
     Task<(IReadOnlyList<Loja> Itens, int Total)> ListarAsync(
-        string? busca, bool? ativo, Guid? auditorId, Guid? gerenteId,
+        string? busca, bool? ativo, string? rede, Guid? auditorId, Guid? gerenteId,
         int pagina, int tamanho, CancellationToken ct);
     
     Task<IReadOnlyList<Usuario>> ListarGerentesDisponiveisAsync(

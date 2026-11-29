@@ -49,6 +49,11 @@ public class DashboardResumoDto
     public int TotalDivergencias { get; init; }
     public int DivergenciasAbertas { get; init; }
     public IReadOnlyList<GravidadeContagemDto> PorGravidade { get; init; } = [];
+
+    // Meta de notas lançadas no período = soma das metas mensais das lojas × meses do período.
+    // null quando nenhuma loja do escopo tem meta cadastrada.
+    public int? MetaNotas { get; init; }
+    public decimal? PercentualMeta { get; init; }   // NotasAnalisadas / MetaNotas
 }
 
 public class EvolucaoMesDto
@@ -57,6 +62,7 @@ public class EvolucaoMesDto
     public int NotasAnalisadas { get; init; }
     public int NotasValidadas { get; init; }
     public int Divergencias { get; init; }
+    public int? Meta { get; init; }                           // meta mensal de notas (soma das lojas do escopo)
 }
 
 public class DashboardEvolucaoDto

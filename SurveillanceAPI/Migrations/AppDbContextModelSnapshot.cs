@@ -56,6 +56,10 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("LojaId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("NomeEmitente")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<int>("NumeroNota")
                         .HasColumnType("int");
 
@@ -310,6 +314,10 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("AuditorUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Cidade")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Cnpj")
                         .IsRequired()
                         .HasMaxLength(14)
@@ -324,13 +332,24 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("GerenteUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("MetaMensalNotas")
+                        .HasColumnType("int");
+
                     b.Property<string>("RazaoSocial")
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("nvarchar(180)");
 
+                    b.Property<string>("Rede")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("StatusLoja")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Uf")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.HasKey("LojaId");
 

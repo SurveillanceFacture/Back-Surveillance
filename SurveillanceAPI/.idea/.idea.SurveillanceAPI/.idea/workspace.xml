@@ -14,44 +14,44 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="754964cb-d9a6-4653-816f-f727731935b0" name="Changes" comment="feat:">
-      <change afterPath="$PROJECT_DIR$/Applications/Service/DashboardService.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Service/DiagnosticoService.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Service/DivergenciaService.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Controllers/ComparacaoController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Controllers/DashboardController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Controllers/DivergenciaController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dto/ComparacaoDto/DiagnosticoDto.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dto/DashboardDto/DashboardDtos.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dto/DivergenciaDto/AcaoDivergenciaDto.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dto/DivergenciaDto/DivergenciaConsultaDtos.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/.msCoverageSourceRootsMapping_SurveillanceAPI.Test" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/.msCoverageSourceRootsMapping_SurveillanceAPI.Test" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/CoverletSourceRootsMapping_SurveillanceAPI.Test" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/CoverletSourceRootsMapping_SurveillanceAPI.Test" afterDir="false" />
+    <list default="true" id="754964cb-d9a6-4653-816f-f727731935b0" name="Changes" comment="fix: corrige enums, migrations e dependencias">
+      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/LojaEComparacaoDadosTests.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/LojaServiceMetaTests.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Dto/LojaDto/DefinirMetaLojaDto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.AssemblyInfo.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.AssemblyInfo.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.AssemblyInfoInputs.cache" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.AssemblyInfoInputs.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.GeneratedMSBuildEditorConfig.editorconfig" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.GeneratedMSBuildEditorConfig.editorconfig" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.assets.cache" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.assets.cache" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.csproj.AssemblyReference.cache" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/Debug/net10.0/SurveillanceAPI.Test.csproj.AssemblyReference.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/SurveillanceAPI.Test.csproj.nuget.dgspec.json" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/SurveillanceAPI.Test.csproj.nuget.dgspec.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/SurveillanceAPI.Test.csproj.nuget.g.props" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/SurveillanceAPI.Test.csproj.nuget.g.props" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.assets.json" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.assets.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.nuget.cache" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.nuget.cache" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.packagespec.json" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/project.packagespec.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/rider.project.restore.info" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/indexLayout.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/indexLayout.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Applications/Service/CorrecaoService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/CorrecaoService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Applications/Service/UsuarioService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/UsuarioService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/DashboardService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/DashboardService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/DiagnosticoService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/DiagnosticoService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/DivergenciaService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/DivergenciaService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/LojaService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/LojaService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Controllers/LojaController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controllers/LojaController.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Domains/Entities/Comparacao.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/Comparacao.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Domains/Entities/Divergencia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/Divergencia.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dto/UsuarioDto/LerUsuarioDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/UsuarioDto/LerUsuarioDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domains/Entities/Loja.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/Loja.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/ApiUpload/XML/NotaFiscalDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/ApiUpload/XML/NotaFiscalDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/ComparacaoDto/DiagnosticoDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/ComparacaoDto/DiagnosticoDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/CorrecaoDto/CorrecaoDtos.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/CorrecaoDto/CorrecaoDtos.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/DashboardDto/DashboardDtos.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/DashboardDto/DashboardDtos.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/DivergenciaDto/DivergenciaConsultaDtos.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/DivergenciaDto/DivergenciaConsultaDtos.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/LojaDto/AtualizarLojaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/LojaDto/AtualizarLojaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/LojaDto/CriarLojaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/LojaDto/CriarLojaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/LojaDto/FiltroLojaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/LojaDto/FiltroLojaDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/LojaDto/LerLojaDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/LojaDto/LerLojaDto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/ComparacaoConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/ComparacaoConfiguration.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/DivergenciaConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/DivergenciaConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/LojaConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/LojaConfiguration.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Repository/LojaRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Repository/LojaRepository.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Interface/ILojaRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Interface/ILojaRepository.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Migrations/AppDbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Migrations/AppDbContextModelSnapshot.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Program.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SurveillanceAPI.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/SurveillanceAPI.csproj" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Engine/ConciliacaoEngine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/Engine/ConciliacaoEngine.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/NcmRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/Regras/NcmRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/QuantidadeRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/Regras/QuantidadeRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/ValorUnitarioRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Services/Regras/ValorUnitarioRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SurveillanceAPI.sln.DotSettings.user" beforeDir="false" afterPath="$PROJECT_DIR$/SurveillanceAPI.sln.DotSettings.user" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/appsettings.Development.json" beforeDir="false" afterPath="$PROJECT_DIR$/appsettings.Development.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -82,6 +82,7 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/85c9fc3a75f246558be8e13142598993f4a728/05/c2a85f4f/CancellationToken.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/AnalisadorDocumentoTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/DivergenciaStatusTest.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/ErpJsonPatcherTests.cs" root0="FORCE_HIGHLIGHTING" />
@@ -120,7 +121,6 @@
     <setting file="file://$PROJECT_DIR$/Domains/Enums/GravidadeDivergenciaEnum.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Domains/Enums/StatusComparacao.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Domains/Enums/TipoUsuarioEnum.cs" root0="FORCE_HIGHLIGHTING" />
-    <setting file="file://$PROJECT_DIR$/Dto/ComparacaoDto.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Dto/CorrecaoDto/CorrecaoDtos.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Dto/DashboardDto/DashboardDtos.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/Dto/DivergenciaDto/AcaoDivergenciaDto.cs" root0="FORCE_HIGHLIGHTING" />
@@ -155,65 +155,65 @@
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="false" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.889131708896333" />
-      <entry key="MS500" value="4.722685998817795" />
-      <entry key="S2" value="8.398282152224578" />
-      <entry key="S5" value="9.822776992615916" />
-      <entry key="S10" value="10.422615046067113" />
-      <entry key="S30" value="13.949530158446256" />
-      <entry key="S60" value="24.25900215493879" />
-      <entry key="M2" value="44.37155061928227" />
-      <entry key="M5" value="81.2805922353499" />
-      <entry key="M10" value="113.69593001229262" />
-      <entry key="M15" value="138.106524461137" />
-      <entry key="M30" value="218.31282361852092" />
-      <entry key="H1" value="373.0029689869021" />
-      <entry key="H2" value="605.7705108600671" />
-      <entry key="H4" value="904.0200675767705" />
-      <entry key="D1" value="1514.1177425534574" />
-      <entry key="W1" value="1694.5371642540258" />
+      <entry key="MS100" value="1.8082176313141138" />
+      <entry key="MS500" value="3.971136007982448" />
+      <entry key="S2" value="9.853833162738015" />
+      <entry key="S5" value="19.13095829479454" />
+      <entry key="S10" value="30.486488474621506" />
+      <entry key="S30" value="50.76916024382645" />
+      <entry key="S60" value="64.25551559844916" />
+      <entry key="M2" value="80.14643523786845" />
+      <entry key="M5" value="102.84626242094248" />
+      <entry key="M10" value="116.67248376177261" />
+      <entry key="M15" value="122.55830846273952" />
+      <entry key="M30" value="129.74709777436206" />
+      <entry key="H1" value="150.5195614202399" />
+      <entry key="H2" value="268.0833428863628" />
+      <entry key="H4" value="565.3536176430075" />
+      <entry key="D1" value="1504.7151932457398" />
+      <entry key="W1" value="1846.7692120564407" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="0.0" />
-      <entry key="S2" value="4.164347431229056E-110" />
-      <entry key="S5" value="1.769370500100503E-44" />
-      <entry key="S10" value="1.330176867976773E-22" />
-      <entry key="S30" value="5.1047570467749484E-8" />
-      <entry key="S60" value="2.2728939705411307E-4" />
-      <entry key="M2" value="0.01704236402315294" />
-      <entry key="M5" value="0.3481905437418265" />
-      <entry key="M10" value="1.1659754739240282" />
-      <entry key="M15" value="1.8864787315967002" />
-      <entry key="M30" value="3.6283040680103484" />
-      <entry key="H1" value="7.2224702303192885" />
-      <entry key="H2" value="16.715571527507265" />
-      <entry key="H4" value="33.65210734182002" />
-      <entry key="D1" value="73.46910523724168" />
-      <entry key="W1" value="85.71605211300235" />
+      <entry key="MS500" value="5.244205573425454E-129" />
+      <entry key="S2" value="8.509811240547194E-33" />
+      <entry key="S5" value="1.485826065689937E-13" />
+      <entry key="S10" value="3.854964322672246E-7" />
+      <entry key="S30" value="0.007759363672886341" />
+      <entry key="S60" value="0.1169024951795974" />
+      <entry key="M2" value="0.5679138363991459" />
+      <entry key="M5" value="1.7177357434344271" />
+      <entry key="M10" value="2.587903173836182" />
+      <entry key="M15" value="2.9832280189136555" />
+      <entry key="M30" value="3.459266898714785" />
+      <entry key="H1" value="4.099992498446581" />
+      <entry key="H2" value="7.6696717899878575" />
+      <entry key="H4" value="20.00790188695357" />
+      <entry key="D1" value="70.07215914330752" />
+      <entry key="W1" value="90.0658551964473" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.8371554826714676" />
-      <entry key="MS500" value="4.696804237925829" />
-      <entry key="S2" value="8.387294105384397" />
-      <entry key="S5" value="9.817677635397615" />
-      <entry key="S10" value="10.419914716264058" />
-      <entry key="S30" value="13.9482647356943" />
-      <entry key="S60" value="24.25806511051966" />
-      <entry key="M2" value="44.387320134899404" />
-      <entry key="M5" value="81.62607695290495" />
-      <entry key="M10" value="114.85767169012114" />
-      <entry key="M15" value="139.98822656946368" />
-      <entry key="M30" value="221.93596195678495" />
-      <entry key="H1" value="380.21973841755914" />
-      <entry key="H2" value="622.4789720431842" />
-      <entry key="H4" value="937.6645797739395" />
-      <entry key="D1" value="1587.5838979029575" />
-      <entry key="W1" value="1780.2527188183237" />
+      <entry key="MS100" value="1.7642396999321248" />
+      <entry key="MS500" value="3.953224739942829" />
+      <entry key="S2" value="9.843112685452475" />
+      <entry key="S5" value="19.122655692398972" />
+      <entry key="S10" value="30.47978933114328" />
+      <entry key="S30" value="50.772707061330614" />
+      <entry key="S60" value="64.36679543312583" />
+      <entry key="M2" value="80.70394477230914" />
+      <entry key="M5" value="104.55024776582061" />
+      <entry key="M10" value="119.24931369443719" />
+      <entry key="M15" value="125.5328071948944" />
+      <entry key="M30" value="133.20116943203854" />
+      <entry key="H1" value="154.61645424765874" />
+      <entry key="H2" value="275.75000778422185" />
+      <entry key="H4" value="585.3572490582129" />
+      <entry key="D1" value="1574.7846117113245" />
+      <entry key="W1" value="1936.8345559576298" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
-    <option name="selectedTabId" value="Toolset" />
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 4
@@ -340,6 +340,7 @@
     <MESSAGE value="feat: prototipo de integracao resetar senha" />
     <MESSAGE value="feat: integracao da IA e resetar senha por email" />
     <MESSAGE value="feat: Patcher e AnalisadorDocumento.cs" />
-    <option name="LAST_COMMIT_MESSAGE" value="feat: Patcher e AnalisadorDocumento.cs" />
+    <MESSAGE value="fix: corrige enums, migrations e dependencias" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix: corrige enums, migrations e dependencias" />
   </component>
 </project>

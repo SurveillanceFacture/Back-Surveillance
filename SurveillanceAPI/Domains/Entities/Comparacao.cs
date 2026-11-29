@@ -16,6 +16,7 @@ public class Comparacao
     public int NumeroNota { get; private set; }
     public int Serie { get; private set; }
     public string? CnpjEmitente { get; private set; }
+    public string? NomeEmitente { get; private set; }
     public decimal ValorTotalNota { get; private set; }
     public DateTime? DataEmissaoNota { get; private set; }
     public string? Resumo { get; private set; }
@@ -32,7 +33,8 @@ public class Comparacao
     public Comparacao(Guid lojaId, Guid auditorUsuarioId, string chaveDocumento,
                       string hashXml, int numeroNota = 0, int serie = 0, string? cnpjEmitente = null,
                       decimal valorTotalNota = 0m, DateTimeOffset? dataEmissao = null,
-                      string? resumo = null, bool resumoGeradoPorIa = false)
+                      string? resumo = null, bool resumoGeradoPorIa = false,
+                      string? nomeEmitente = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(chaveDocumento);
 
@@ -52,6 +54,8 @@ public class Comparacao
         NumeroNota = numeroNota;
         Serie = serie;
         CnpjEmitente = string.IsNullOrWhiteSpace(cnpjEmitente) ? null : cnpjEmitente.Trim();
+        var nome = nomeEmitente?.Trim();
+        NomeEmitente = string.IsNullOrEmpty(nome) ? null : nome.Length > 150 ? nome[..150] : nome;
         ValorTotalNota = valorTotalNota;
         DataEmissaoNota = dataEmissao?.UtcDateTime;
         Resumo = resumo is { Length: > 4000 } ? resumo[..4000] : resumo;

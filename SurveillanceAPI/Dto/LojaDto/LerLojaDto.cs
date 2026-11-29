@@ -15,4 +15,8 @@ public class LerLojaDto
     public DateTime DataCriacao { get; init; }
     public UsuarioResumoDto Auditor { get; init; } = null!;
     public UsuarioResumoDto Gerente { get; init; } = null!;
+    public string? Rede { get; init; }
+    public string? Cidade { get; init; }
+    public string? Uf { get; init; }
+    public int? MetaMensalNotas { get; init; }
 }
