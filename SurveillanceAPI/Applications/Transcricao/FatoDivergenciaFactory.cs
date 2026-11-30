@@ -34,6 +34,21 @@ public static class FatoDivergenciaFactory
         var gravidade = NormalizarGravidade(d.Gravidade);
         var proposta = a.Alteracao is not null;
 
+        if (string.Equals(d.TipoDivergencia, "ItemSomenteNoErp", StringComparison.Ordinal))
+        {
+            return new FatoDivergencia
+            {
+                Ref = referencia,
+                Tipo = TiposFato.ItemSomenteNoErp,
+                Campo = "item",
+                Gravidade = gravidade,
+                NumeroItem = null,
+                Ean = ean,
+                Sentido = "consta no ERP e não consta na nota fiscal",
+                SemCorrecao = a.MotivoSemCorrecao
+            };
+        }
+
         if (string.Equals(d.TipoDivergencia, TipoItemNaoLancado, StringComparison.Ordinal))
         {
             return new FatoDivergencia

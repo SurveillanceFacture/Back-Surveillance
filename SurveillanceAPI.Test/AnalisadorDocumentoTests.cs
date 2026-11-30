@@ -176,6 +176,20 @@ public class AnalisadorDocumentoTests
         Assert.Equal(MotivosSemCorrecao.ItemAusente, d.MotivoSemCorrecao);
     }
 
+    [Fact]
+    public void Item_so_no_ERP_e_divergencia_manual_sem_plano()
+    {
+        var r = Novo().Analisar(
+            Nota(ItemXml()),
+            Erp(Lanc("L1", Chave, ItemErp(), ItemErp(ean: "7891000200205"))));
+
+        var d = Assert.Single(r.Divergencias);
+        Assert.Equal("ItemSomenteNoErp", d.Divergencia.TipoDivergencia);
+        Assert.Null(d.Alteracao);
+        Assert.Equal(MotivosSemCorrecao.ItemSomenteNoErp, d.MotivoSemCorrecao);
+        Assert.Empty(r.Planos);
+    }
+
     // ---------- escolha do lançamento ----------
 
     [Fact]

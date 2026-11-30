@@ -144,6 +144,7 @@ public class DiagnosticoService
         "NCM" => $"Divergência de NCM (item {d.NumeroItem})",
         "Quantidade" => $"Divergência de quantidade (item {d.NumeroItem})",
         "ValorUnitario" => $"Divergência de valor unitário (item {d.NumeroItem})",
+        "ItemNoErp" => $"Item (EAN {d.Ean}) lançado no ERP e ausente na nota",
         "NumeroItem" => $"Item {d.NumeroItem} não lançado no ERP",
         var outro => $"Divergência em {outro} (item {d.NumeroItem})"
     };

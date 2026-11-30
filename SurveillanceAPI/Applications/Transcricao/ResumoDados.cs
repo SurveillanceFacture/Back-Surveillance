@@ -24,7 +24,12 @@ public sealed record ResumoDados(
             .ToList();
 
         var porCampo = fatos
-            .GroupBy(f => f.Tipo == TiposFato.ItemAusenteNoErp ? "item não lançado no ERP" : f.Campo)
+            .GroupBy(f => f.Tipo switch
+            {
+                TiposFato.ItemAusenteNoErp => "item não lançado no ERP",
+                TiposFato.ItemSomenteNoErp => "item só no ERP",
+                _ => f.Campo
+            })
             .OrderByDescending(g => g.Count())
             .ThenBy(g => g.Key, StringComparer.Ordinal)
             .Select(g => new Contagem(g.Key, g.Count()))

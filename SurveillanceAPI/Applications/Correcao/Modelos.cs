@@ -26,6 +26,7 @@ public sealed record AnaliseDocumento(
 // Frases fixas escritas em código (nunca vêm do XML), por isso podem ir à IA sem risco de injeção.
 public static class MotivosSemCorrecao
 {
+    public const string ItemSomenteNoErp = "o item consta no ERP e não na nota; a conferência ou remoção deve ser feita manualmente no ERP";
     public const string ItemAusente = "o item precisa ser lançado manualmente no ERP";
     public const string EanRepetido = "o EAN se repete na nota ou no ERP e a correção automática poderia atingir o item errado";
     public const string SemLocalizador = "o lançamento do ERP não tem identificador único no arquivo";

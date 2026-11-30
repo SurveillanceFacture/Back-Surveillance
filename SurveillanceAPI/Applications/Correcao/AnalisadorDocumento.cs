@@ -9,10 +9,6 @@ using SurveillanceAPI.Services.Engine;
 
 namespace SurveillanceAPI.Applications.Correcao;
 
-// Reaproveita o ConciliacaoEngine (as regras continuam sendo a fonte da verdade) e acrescenta:
-//  1) só compara com o(s) lançamento(s) do ERP cuja chave é a da nota;
-//  2) descobre o endereço exato do item no JSON do ERP;
-//  3) decide, por regra fixa, o que pode ser corrigido automaticamente (sempre XML -> ERP).
 public sealed class AnalisadorDocumento
 {
     private const string TipoItemNaoLancado = "ItemNaoLancadoNoErp";
@@ -99,9 +95,18 @@ public sealed class AnalisadorDocumento
     {
         var c = new Candidata { Divergencia = d };
 
+        if (d.TipoDivergencia == ConciliacaoEngine.TipoItemSomenteNoErp)
+        {
+            c.Motivo = MotivosSemCorrecao.ItemSomenteNoErp;
+            return c;
+        }
+
         if (d.TipoDivergencia == TipoItemNaoLancado)
         {
-            c.Motivo = MotivosSemCorrecao.ItemAusente;
+            var eanItem = d.Ean ?? string.Empty;
+            c.Motivo = EanValido(eanItem) && nota.Itens.Count(i => i.Ean == eanItem) > 1
+                ? MotivosSemCorrecao.EanRepetido
+                : MotivosSemCorrecao.ItemAusente;
             return c;
         }
         
@@ -169,8 +174,6 @@ public sealed class AnalisadorDocumento
         return c;
     }
 
-    // Mexer em quantidade/valor unitário obriga a mexer no valor_total. Só fazemos isso quando a própria
-    // nota é consistente (quantidade × valor unitário ≈ valor total); senão o item vira correção manual.
     private static void AplicarGuardaDoTotal(List<Candidata> candidatas)
     {
         var numericasPorAlvo = candidatas

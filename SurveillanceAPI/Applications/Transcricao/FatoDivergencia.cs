@@ -7,6 +7,7 @@ public static class TiposFato
 {
     public const string ValorDiferente = "ValorDiferente";
     public const string ItemAusenteNoErp = "ItemAusenteNoErp";
+    public const string ItemSomenteNoErp = "ItemSomenteNoErp";
 }
 
 // Fato já calculado e verificado em C#. É a ÚNICA coisa que a IA enxerga: nenhum texto livre da nota

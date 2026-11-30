@@ -16,7 +16,11 @@ public static class TranscricaoTemplate
         };
 
         string descricao;
-        if (f.Tipo == TiposFato.ItemAusenteNoErp)
+        if (f.Tipo == TiposFato.ItemSomenteNoErp)
+        {
+            descricao = $"{origem}: foi lançado no ERP, mas não consta na nota fiscal.";
+        }
+        else if (f.Tipo == TiposFato.ItemAusenteNoErp)
         {
             descricao = $"{origem}: consta na nota fiscal, mas não foi lançado no ERP.";
         }
