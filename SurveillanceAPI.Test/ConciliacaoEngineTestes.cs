@@ -2,6 +2,7 @@
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
 using SurveillanceAPI.Services.Engine;
+using SurveillanceAPI.Services.Impacto;
 using SurveillanceAPI.Services.Regras;
 
 namespace SurveillanceAPI.Test
@@ -20,7 +21,7 @@ namespace SurveillanceAPI.Test
                 new CodigoProdutoRegra()
             };
 
-            return new ConciliacaoEngine(regras);
+            return new ConciliacaoEngine(regras, new CalculadoraImpactoService());
         }
 
         [Fact]

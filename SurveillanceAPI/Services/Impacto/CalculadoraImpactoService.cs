@@ -1,5 +1,6 @@
 ﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
+using SurveillanceAPI.Services.Engine;
 
 namespace SurveillanceAPI.Services.Impacto
 {
@@ -18,21 +19,36 @@ namespace SurveillanceAPI.Services.Impacto
 
             foreach (var divergencia in divergencias)
             {
-                var eanBusca = divergencia.Ean?.Trim();
-
-                var itemXml = !string.IsNullOrWhiteSpace(eanBusca)
-     ? listaXml.FirstOrDefault(x => string.Equals(x.Ean?.Trim(), eanBusca, StringComparison.OrdinalIgnoreCase))
-     : null;
-
-                var itemErp = !string.IsNullOrWhiteSpace(eanBusca)
-                    ? listaErp.FirstOrDefault(e => string.Equals(e.Ean?.Trim(), eanBusca, StringComparison.OrdinalIgnoreCase))
-                    : null;
+                var itemXml = BuscarItemXml(divergencia, listaXml);
+                var itemErp = BuscarItemErp(divergencia, listaErp);
 
                 var valorBruto = CalcularValor(divergencia, itemXml, itemErp);
                 divergencia.ImpactoFinanceiro = Math.Round(valorBruto, 2, MidpointRounding.AwayFromZero);
             }
 
             return divergencias;
+        }
+
+        private static ItemNotaFiscalDto? BuscarItemXml(DivergenciasDto div, List<ItemNotaFiscalDto> listaXml)
+        {
+            if (ItemMatchHelper.TemEanValido(div.Ean))
+                return listaXml.FirstOrDefault(x => string.Equals(x.Ean?.Trim(), div.Ean.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(div.CodigoProduto))
+                return listaXml.FirstOrDefault(x => string.Equals(x.CodigoProduto?.Trim(), div.CodigoProduto.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            return null;
+        }
+
+        private static ItemMovimentacaoErpDto? BuscarItemErp(DivergenciasDto div, List<ItemMovimentacaoErpDto> listaErp)
+        {
+            if (ItemMatchHelper.TemEanValido(div.Ean))
+                return listaErp.FirstOrDefault(e => string.Equals(e.Ean?.Trim(), div.Ean.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(div.CodigoProduto))
+                return listaErp.FirstOrDefault(e => string.Equals(e.CodigoProduto?.Trim(), div.CodigoProduto.Trim(), StringComparison.OrdinalIgnoreCase));
+
+            return null;
         }
 
         private static decimal CalcularValor(
