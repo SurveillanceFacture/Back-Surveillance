@@ -16,6 +16,10 @@ public class ComparacaoConfiguration : IEntityTypeConfiguration<Comparacao>
         builder.Property(c => c.HashXml).IsRequired().HasMaxLength(64);
         builder.Property(c => c.Status).HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(c => c.DataComparacao).IsRequired();
+        builder.Property(c => c.CnpjEmitente).HasMaxLength(14);
+        builder.Property(c => c.NomeEmitente).HasMaxLength(150);
+        builder.Property(c => c.ValorTotalNota).HasPrecision(18, 2);
+        builder.Property(c => c.Resumo).HasMaxLength(4000);
 
         builder.HasOne(c => c.Loja)
             .WithMany()
@@ -36,5 +40,6 @@ public class ComparacaoConfiguration : IEntityTypeConfiguration<Comparacao>
 
         builder.HasIndex(c => new { c.LojaId, c.ChaveDocumento });
         builder.HasIndex(c => c.DataComparacao);
+        builder.HasIndex(c => c.NumeroNota);
     }
 }

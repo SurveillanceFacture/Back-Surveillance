@@ -19,6 +19,10 @@ public class NotaFiscalDto
 
     [JsonPropertyName("cnpj_emitente")]
     public string CnpjEmitente { get; init; } = string.Empty; 
+    
+    [JsonPropertyName("nome_emitente")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? NomeEmitente { get; init; }
 
     [JsonPropertyName("cnpj_destinatario")]
     public string CnpjDestinatario { get; init; } = string.Empty; 

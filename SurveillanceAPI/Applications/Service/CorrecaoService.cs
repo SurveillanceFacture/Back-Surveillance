@@ -58,14 +58,22 @@ public class CorrecaoService
         var agora = DateTime.UtcNow;
         var hashErp = HashJson(erpNode);
 
-        var comparacao = new Comparacao(loja.LojaId, usuarioId, ChaveDfe.Normalizar(nota.ChaveAcesso), HashNota(nota));
+        var comparacao = new Comparacao(
+            loja.LojaId, usuarioId, ChaveDfe.Normalizar(nota.ChaveAcesso), HashNota(nota),
+            nota.NumeroNota, nota.Serie, Loja.NormalizarCnpj(nota.CnpjEmitente), nota.ValorTotal,
+            nota.DataEmissao, transcricao.Resumo, transcricao.ResumoPorIa, nota.NomeEmitente);
 
-        foreach (var a in analise.Divergencias)
+        for (var i = 0; i < analise.Divergencias.Count; i++)
         {
-            var d = a.Divergencia;
+            var d = analise.Divergencias[i].Divergencia;
+            var itemNota = nota.Itens.FirstOrDefault(x => x.NumeroItem == d.NumeroItem);
+
             comparacao.AdicionarDivergencia(
                 d.NumeroItem ?? 0, d.CodigoProduto, d.Ean, d.CampoComparado,
-                d.ValorXML, d.ValorERP, GravidadeParser.Converter(d.Gravidade));
+                d.ValorXML, d.ValorERP, GravidadeParser.Converter(d.Gravidade),
+                itemNota?.CFOP,
+                transcricao.Itens[i].Texto, transcricao.Itens[i].PorIa,
+                analise.Divergencias[i].MotivoSemCorrecao);
         }
 
         _db.Comparacoes.Add(comparacao);
@@ -122,7 +130,7 @@ public class CorrecaoService
                 NumeroItem = d.NumeroItem,
                 Ean = d.Ean,
                 Campo = d.CampoComparado,
-                Gravidade = d.Gravidade,
+                Gravidade = GravidadeParser.Converter(d.Gravidade),
                 ValorXml = d.ValorXML,
                 ValorErp = d.ValorERP,
                 Transcricao = transcricao.Itens[i].Texto,
@@ -282,7 +290,7 @@ public class CorrecaoService
                     NumeroItem = a.Divergencia.NumeroItem,
                     Ean = a.Divergencia.Ean,
                     Campo = a.Divergencia.CampoComparado,
-                    Gravidade = a.Divergencia.Gravidade
+                    Gravidade = GravidadeParser.Converter(a.Divergencia.Gravidade)
                 })
                 .ToList(),
             ErpCorrigido = copia
@@ -347,7 +355,7 @@ public class CorrecaoService
                 NumeroItem = a.Divergencia.NumeroItem,
                 Ean = a.Divergencia.Ean,
                 Campo = a.Divergencia.CampoComparado,
-                Gravidade = a.Divergencia.Gravidade
+                Gravidade = GravidadeParser.Converter(a.Divergencia.Gravidade)
             }).ToList()
         };
     }

@@ -1,4 +1,5 @@
-﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
+﻿using SurveillanceAPI.Domains;
+using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
 
@@ -19,7 +20,7 @@ namespace SurveillanceAPI.Services.Regras
                     Ean = ItemXML.Ean,
                     ValorXML = ItemXML.NCM,
                     ValorERP = ItemERP.NCM,
-                    Gravidade = "critica",
+                    Gravidade = nameof(GravidadeDivergencia.Critica),
                     DataDeteccao = DateTimeOffset.UtcNow
                 };
             }

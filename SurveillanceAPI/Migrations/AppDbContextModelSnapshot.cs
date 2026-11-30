@@ -38,7 +38,14 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(44)
                         .HasColumnType("nvarchar(44)");
 
+                    b.Property<string>("CnpjEmitente")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
                     b.Property<DateTime>("DataComparacao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DataEmissaoNota")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("HashXml")
@@ -49,16 +56,39 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("LojaId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("NomeEmitente")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("NumeroNota")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Resumo")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("ResumoGeradoPorIa")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Serie")
+                        .HasColumnType("int");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<decimal>("ValorTotalNota")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("ComparacaoId");
 
                     b.HasIndex("AuditorUsuarioId");
 
                     b.HasIndex("DataComparacao");
+
+                    b.HasIndex("NumeroNota");
 
                     b.HasIndex("LojaId", "ChaveDocumento");
 
@@ -164,8 +194,13 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
+                    b.Property<string>("Cfop")
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
                     b.Property<string>("CodigoProduto")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<long>("ComparacaoId")
                         .HasColumnType("bigint");
@@ -177,12 +212,17 @@ namespace SurveillanceAPI.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Ean")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
 
                     b.Property<string>("Gravidade")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("MotivoSemCorrecao")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<int>("NumeroItem")
                         .HasColumnType("int");
@@ -199,8 +239,16 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<string>("Transcricao")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<bool>("TranscricaoGeradaPorIa")
+                        .HasColumnType("bit");
+
                     b.Property<string>("ValorJson")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ValorXml")
                         .HasMaxLength(500)
@@ -266,6 +314,10 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("AuditorUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Cidade")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Cnpj")
                         .IsRequired()
                         .HasMaxLength(14)
@@ -280,13 +332,24 @@ namespace SurveillanceAPI.Migrations
                     b.Property<Guid>("GerenteUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<int?>("MetaMensalNotas")
+                        .HasColumnType("int");
+
                     b.Property<string>("RazaoSocial")
                         .IsRequired()
                         .HasMaxLength(180)
                         .HasColumnType("nvarchar(180)");
 
+                    b.Property<string>("Rede")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<bool>("StatusLoja")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Uf")
+                        .HasMaxLength(2)
+                        .HasColumnType("nvarchar(2)");
 
                     b.HasKey("LojaId");
 

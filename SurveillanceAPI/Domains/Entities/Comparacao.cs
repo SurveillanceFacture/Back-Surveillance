@@ -12,6 +12,16 @@ public class Comparacao
     public StatusComparacao Status { get; private set; }
     public DateTime DataComparacao { get; private set; }
 
+    // Dados da nota analisada (gravados em "propor" para listar/filtrar sem reenviar o XML).
+    public int NumeroNota { get; private set; }
+    public int Serie { get; private set; }
+    public string? CnpjEmitente { get; private set; }
+    public string? NomeEmitente { get; private set; }
+    public decimal ValorTotalNota { get; private set; }
+    public DateTime? DataEmissaoNota { get; private set; }
+    public string? Resumo { get; private set; }
+    public bool ResumoGeradoPorIa { get; private set; }
+
     public Loja Loja { get; private set; } = null!;
     public Usuario Auditor { get; private set; } = null!;
 
@@ -21,7 +31,10 @@ public class Comparacao
     private Comparacao() { }
 
     public Comparacao(Guid lojaId, Guid auditorUsuarioId, string chaveDocumento,
-                      string hashXml)
+                      string hashXml, int numeroNota = 0, int serie = 0, string? cnpjEmitente = null,
+                      decimal valorTotalNota = 0m, DateTimeOffset? dataEmissao = null,
+                      string? resumo = null, bool resumoGeradoPorIa = false,
+                      string? nomeEmitente = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(chaveDocumento);
 
@@ -38,6 +51,15 @@ public class Comparacao
         AuditorUsuarioId = auditorUsuarioId;
         ChaveDocumento = chaveDocumento.Trim();
         HashXml = hashXml;
+        NumeroNota = numeroNota;
+        Serie = serie;
+        CnpjEmitente = string.IsNullOrWhiteSpace(cnpjEmitente) ? null : cnpjEmitente.Trim();
+        var nome = nomeEmitente?.Trim();
+        NomeEmitente = string.IsNullOrEmpty(nome) ? null : nome.Length > 150 ? nome[..150] : nome;
+        ValorTotalNota = valorTotalNota;
+        DataEmissaoNota = dataEmissao?.UtcDateTime;
+        Resumo = resumo is { Length: > 4000 } ? resumo[..4000] : resumo;
+        ResumoGeradoPorIa = resumoGeradoPorIa;
         Status = StatusComparacao.Conforme;
         DataComparacao = DateTime.UtcNow;
     }
@@ -50,9 +72,12 @@ public class Comparacao
     }
 
     public void AdicionarDivergencia(int numeroItem, string? codigoProduto, string? ean, string campo,
-        string? valorXml, string? valorErp, GravidadeDivergencia gravidade)
+        string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
+        string? cfop = null, string? transcricao = null, bool transcricaoGeradaPorIa = false,
+        string? motivoSemCorrecao = null)
     {
-        _divergencias.Add(new Divergencia(numeroItem, codigoProduto, ean, campo, valorXml, valorErp, gravidade));
+        _divergencias.Add(new Divergencia(numeroItem, codigoProduto, ean, campo, valorXml, valorErp, gravidade,
+            cfop, transcricao, transcricaoGeradaPorIa, motivoSemCorrecao));
         Status = StatusComparacao.ComDivergencias;
     }
     

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using SurveillanceAPI.Domains;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 
 namespace SurveillanceAPI.Dto.CorrecaoDto;
@@ -50,7 +51,7 @@ public sealed class ItemRevisaoDto
     public int? NumeroItem { get; init; }
     public string? Ean { get; init; }
     public string Campo { get; init; } = string.Empty;
-    public string Gravidade { get; init; } = string.Empty;
+    public GravidadeDivergencia Gravidade { get; init; }
     public string? ValorXml { get; init; }
     public string? ValorErp { get; init; }
     public string Transcricao { get; init; } = string.Empty;
@@ -76,7 +77,7 @@ public sealed class DivergenciaRestanteDto
     public int? NumeroItem { get; init; }
     public string? Ean { get; init; }
     public string Campo { get; init; } = string.Empty;
-    public string Gravidade { get; init; } = string.Empty;
+    public GravidadeDivergencia Gravidade { get; init; }
 }
 
 public sealed class AplicacaoCorrecaoResponseDto

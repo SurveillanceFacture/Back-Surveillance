@@ -1,4 +1,5 @@
-﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
+﻿using SurveillanceAPI.Domains;
+using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
 using System.ComponentModel.DataAnnotations;
@@ -35,7 +36,7 @@ namespace SurveillanceAPI.Services.Engine
                         CampoComparado = "NumeroItem",
                         ValorXML = $"Presente em (Ean{itemXml.Ean})",
                         ValorERP = "Não Encontrado",
-                        Gravidade = "Alta",
+                        Gravidade = nameof(GravidadeDivergencia.Alta),
                         Descricao = $"O Item '{itemXml.Descricao}' (Ean:{itemXml.Ean}) consta na nota fiscal, mas não foi lancada no Erp.",
                         AcaoRecomendada = "Dar entrada manual no item no sistema Erp."
 
