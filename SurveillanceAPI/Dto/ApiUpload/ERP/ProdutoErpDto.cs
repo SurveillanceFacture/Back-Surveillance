@@ -8,7 +8,7 @@ namespace SurveillanceAPI.Dto.ApiUpload.ERP
         [JsonPropertyName("codigo")]
         public string Codigo { get; init; } = string.Empty;
 
-        [JsonPropertyName("Ean")]
+        [JsonPropertyName("ean")]
         public string Ean { get; init; } = string.Empty;
 
         [JsonPropertyName("descricao")]

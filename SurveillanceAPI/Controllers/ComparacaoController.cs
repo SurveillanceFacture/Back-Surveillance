@@ -21,11 +21,7 @@ public class ComparacaoController : ControllerBase
         Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
             ? id
             : throw new DomainException("Credenciais Invalidas");
-
-    /// <summary>
-    /// Tela "Diagnósticos da IA": resumo, risco fiscal e um card por divergência, com a situação da correção.
-    /// O id vem de POST /api/correcoes/propor (comparacaoId) ou de GET /api/divergencias/{id} (comparacaoId).
-    /// </summary>
+    
     [HttpGet("{id:long}/diagnostico")]
     [ProducesResponseType(typeof(DiagnosticoDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

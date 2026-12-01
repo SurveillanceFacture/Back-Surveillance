@@ -26,6 +26,7 @@ using SurveillanceAPI.Services.Email;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Transcricao;
 using Microsoft.Extensions.Options;
+using SurveillanceAPI.Applications.Catalogo;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -139,6 +140,8 @@ builder.Services.AddScoped<CorrecaoService>();
 builder.Services.AddScoped<DivergenciaService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DiagnosticoService>();
+builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
+builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddProblemDetails();
 

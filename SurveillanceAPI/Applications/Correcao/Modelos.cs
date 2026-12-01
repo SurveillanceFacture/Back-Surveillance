@@ -4,7 +4,6 @@ using SurveillanceAPI.Dto.ApiUpload.XML;
 
 namespace SurveillanceAPI.Applications.Correcao;
 
-// Endereço estável de um item no JSON do ERP: movimentacoes[id_lancamento].itens[indice].
 public sealed record ErpLocalizador(string IdLancamento, int IndiceItem);
 
 public sealed record DivergenciaAnalisada(
@@ -26,6 +25,7 @@ public sealed record AnaliseDocumento(
 // Frases fixas escritas em código (nunca vêm do XML), por isso podem ir à IA sem risco de injeção.
 public static class MotivosSemCorrecao
 {
+    public const string NcmDoCadastro = "o NCM do ERP vem do cadastro de produtos; o ajuste deve ser feito no cadastro do produto, não no lançamento";
     public const string ItemSomenteNoErp = "o item consta no ERP e não na nota; a conferência ou remoção deve ser feita manualmente no ERP";
     public const string ItemAusente = "o item precisa ser lançado manualmente no ERP";
     public const string EanRepetido = "o EAN se repete na nota ou no ERP e a correção automática poderia atingir o item errado";
@@ -61,6 +61,25 @@ public static class ChaveDfe
     }
 
     public static bool Valida(string normalizada) => Formato.IsMatch(normalizada);
+
+    // Dígito verificador (módulo 11, pesos 2..9 da direita para a esquerda sobre os 43 primeiros caracteres).
+    // Letras valem (código ASCII - 48), regra do CNPJ alfanumérico. Chave com DV errado não é uma chave real.
+    public static bool DvConfere(string normalizada)
+    {
+        if (!Valida(normalizada)) return false;
+
+        var soma = 0;
+        var peso = 2;
+        for (var i = 42; i >= 0; i--)
+        {
+            soma += (normalizada[i] - '0') * peso;
+            peso = peso == 9 ? 2 : peso + 1;
+        }
+
+        var resto = soma % 11;
+        var dv = resto < 2 ? 0 : 11 - resto;
+        return normalizada[43] - '0' == dv;
+    }
 }
 
 public static class Digitos

@@ -371,8 +371,8 @@ public class CorrecaoService
             throw new DomainException("A chave de acesso da nota é inválida (44 posições; o trecho do CNPJ pode ter letras).");
 
         // Loja.NormalizarCnpj já aceita letras e dígitos (CNPJ alfanumérico).
-        if (Loja.NormalizarCnpj(nota.CnpjDestinatario).Length != 14)
-            throw new DomainException("O CNPJ do destinatário da nota é inválido.");
+        if (Loja.NormalizarCnpj(nota.CnpjDaLoja).Length != 14)
+            throw new DomainException("O CNPJ da loja na nota é inválido (destinatário numa NF-e, emitente numa NFC-e).");
 
         if (nota.Itens.Count == 0)
             throw new DomainException("A nota não tem itens.");
@@ -384,18 +384,26 @@ public class CorrecaoService
     // O auditor só mexe em notas da(s) loja(s) pela(s) qual(is) é responsável.
     private async Task<Loja> ObterLojaDoAuditorAsync(Guid usuarioId, NotaFiscalDto nota, CancellationToken ct)
     {
-        var cnpj = Loja.NormalizarCnpj(nota.CnpjDestinatario);
+        var cnpj = Loja.NormalizarCnpj(nota.CnpjDaLoja);
 
         return await _db.Lojas.FirstOrDefaultAsync(
                    l => l.Cnpj == cnpj && l.AuditorUsuarioId == usuarioId && l.StatusLoja, ct)
                ?? throw new DomainException.ProibidoException(
-                   "Você não é o auditor de uma loja ativa com o CNPJ do destinatário desta nota.");
+                   "Você não é o auditor de uma loja ativa com o CNPJ desta nota (destinatário numa NF-e, emitente numa NFC-e).");
     }
 
     private static void ValidarLojaDoErp(MovimentacaoErpDto erp, Loja loja)
     {
-        if (Loja.NormalizarCnpj(erp.Loja?.Cnpj ?? string.Empty) != loja.Cnpj)
+        var cnpjErp = Loja.NormalizarCnpj(erp.Loja?.Cnpj ?? string.Empty);
+
+        // O ERP real identifica a loja só pelo código ("L01"), sem CNPJ. Nesse caso não há o que comparar aqui;
+        // a conferência pelo código fica a cargo do CodigoErp cadastrado na loja.
+        if (cnpjErp.Length > 0 && cnpjErp != loja.Cnpj)
             throw new DomainException("O CNPJ da loja no JSON do ERP não confere com a loja da nota.");
+
+        if (!loja.CodigoErpConfere(erp.Loja?.Codigo))
+            throw new DomainException(
+                $"O JSON do ERP é de outra loja: esta loja usa o código '{loja.CodigoErp}' no ERP.");
     }
 
     private static MovimentacaoErpDto LerErp(JsonNode node)

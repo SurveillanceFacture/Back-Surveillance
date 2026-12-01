@@ -15,6 +15,10 @@ namespace SurveillanceAPI.Domains
         public string? Cidade { get; private set; }
         public string? Uf { get; private set; }
         public int? MetaMensalNotas { get; private set; }
+
+        // Código da loja no ERP (ex.: "L01"). Serve para conferir se o arquivo do ERP enviado é da loja certa.
+        // Não precisa ser único: a loja é identificada pelo CNPJ da nota.
+        public string? CodigoErp { get; private set; }
         
         public Guid AuditorUsuarioId { get; private set; }
         public Guid GerenteUsuarioId { get; private set; }
@@ -100,6 +104,34 @@ namespace SurveillanceAPI.Domains
                 throw new DomainException("Meta mensal inválida.");
 
             MetaMensalNotas = metaMensalNotas;
+        }
+
+        public void DefinirCodigoErp(string? codigo)
+        {
+            if (string.IsNullOrWhiteSpace(codigo))
+            {
+                CodigoErp = null;
+                return;
+            }
+
+            var limpo = codigo.Trim().ToUpperInvariant();
+
+            if (limpo.Length > 20)
+                throw new DomainException("O código da loja no ERP excede 20 caracteres.");
+
+            if (!limpo.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'))
+                throw new DomainException("O código da loja no ERP só pode ter letras, números, hífen e sublinhado.");
+
+            CodigoErp = limpo;
+        }
+
+        // Sem código cadastrado na loja, ou sem código no arquivo, não há o que conferir.
+        public bool CodigoErpConfere(string? codigoNoArquivo)
+        {
+            if (CodigoErp is null || string.IsNullOrWhiteSpace(codigoNoArquivo))
+                return true;
+
+            return string.Equals(CodigoErp, codigoNoArquivo.Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
         public void DefinirLocalizacao(string? rede, string? cidade, string? uf)

@@ -36,7 +36,9 @@ public sealed class AnalisadorDocumento
         public string? Motivo { get; set; }
     }
 
-    public AnaliseDocumento Analisar(NotaFiscalDto nota, MovimentacaoErpDto erp)
+    // ncmVemDoCadastro: quando o NCM do item do ERP foi copiado do cadastro de produtos (o lançamento real não tem NCM),
+    // corrigir o lançamento não faz sentido; o ajuste é no cadastro.
+    public AnaliseDocumento Analisar(NotaFiscalDto nota, MovimentacaoErpDto erp, bool ncmVemDoCadastro = false)
     {
         var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
 
@@ -69,7 +71,7 @@ public sealed class AnalisadorDocumento
         var divergencias = _engine.Conciliar(Guid.Empty, nota.Itens, itensErp.Select(x => x.Item).ToList());
 
         var candidatas = divergencias
-            .Select(d => Preparar(d, nota, itensErp, idsRepetidos))
+            .Select(d => Preparar(d, nota, itensErp, idsRepetidos, ncmVemDoCadastro))
             .ToList();
 
         AplicarGuardaDoTotal(candidatas);
@@ -91,7 +93,8 @@ public sealed class AnalisadorDocumento
         DivergenciasDto d,
         NotaFiscalDto nota,
         List<ItemErpIndexado> itensErp,
-        HashSet<string> idsRepetidos)
+        HashSet<string> idsRepetidos,
+        bool ncmVemDoCadastro)
     {
         var c = new Candidata { Divergencia = d };
 
@@ -146,7 +149,9 @@ public sealed class AnalisadorDocumento
         switch (d.CampoComparado)
         {
             case "NCM":
-                if (!Ncm8Digitos.IsMatch(xml.NCM ?? string.Empty))
+                if (ncmVemDoCadastro)
+                    c.Motivo = MotivosSemCorrecao.NcmDoCadastro;
+                else if (!Ncm8Digitos.IsMatch(xml.NCM ?? string.Empty))
                     c.Motivo = MotivosSemCorrecao.NcmInvalido;
                 else
                     c.Alteracao = new AlteracaoErp("ncm", "NCM", erp.NCM ?? string.Empty, xml.NCM!, false);
@@ -174,6 +179,8 @@ public sealed class AnalisadorDocumento
         return c;
     }
 
+    // Mexer em quantidade/valor unitário obriga a mexer no valor_total. Só fazemos isso quando a própria
+    // nota é consistente (quantidade × valor unitário ≈ valor total); senão o item vira correção manual.
     private static void AplicarGuardaDoTotal(List<Candidata> candidatas)
     {
         var numericasPorAlvo = candidatas
