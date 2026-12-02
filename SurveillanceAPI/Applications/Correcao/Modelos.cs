@@ -39,6 +39,9 @@ public static class MotivosSemCorrecao
     public const string TotalNaoConfere = "o valor total da nota não confere com quantidade × valor unitário";
     public const string SemRegra = "não há regra de correção automática para este campo";
     public const string SemGtin = "o item não tem EAN (GTIN) válido e não dá para localizá-lo com segurança no ERP";
+    public const string LancamentoDuplicado = "o lançamento repetido deve ser estornado manualmente no ERP";
+    public const string UnidadeNaoConvertida = "a quantidade foi lançada na unidade de compra; o ajuste (multiplicar pelo fator) deve ser feito manualmente no ERP";
+    public const string ChaveInvalida = "a chave de acesso é inválida; o documento deve ser verificado na origem antes de qualquer correção";
 }
 
 public static class ChaveDfe

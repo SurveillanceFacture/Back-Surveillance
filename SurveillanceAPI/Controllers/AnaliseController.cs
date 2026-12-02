@@ -26,29 +26,33 @@ public class AnaliseController : ControllerBase
     
     [HttpPost]
     [EnableRateLimiting("conciliacao")]
-    [RequestSizeLimit(60_000_000)]
-    [RequestFormLimits(MultipartBodyLengthLimit = 60_000_000)]
+    [RequestSizeLimit(130_000_000)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 130_000_000)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(ResultadoUploadDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ResultadoUploadDto>> Analisar(List<IFormFile> arquivos, CancellationToken ct)
     {
         if (arquivos is null || arquivos.Count == 0)
-            throw new DomainException("Envie ao menos um XML.");
+            throw new DomainException("Envie ao menos um arquivo.");
 
         if (arquivos.Count > UploadAnaliseService.MaximoArquivos)
-            throw new DomainException($"Envie no máximo {UploadAnaliseService.MaximoArquivos} XMLs por vez.");
+            throw new DomainException($"Envie no máximo {UploadAnaliseService.MaximoArquivos} arquivos por vez.");
 
         var enviados = new List<ArquivoXmlEnviado>(arquivos.Count);
         foreach (var arquivo in arquivos)
-            enviados.Add(new ArquivoXmlEnviado(arquivo.FileName, await LerLimitadoAsync(arquivo, ct)));
+        {
+            var ehZip = arquivo.FileName.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
+            var limite = ehZip ? UploadAnaliseService.TamanhoMaximoZip : UploadAnaliseService.TamanhoMaximoArquivo;
+            enviados.Add(new ArquivoXmlEnviado(arquivo.FileName, await LerLimitadoAsync(arquivo, limite, ct)));
+        }
 
         return Ok(await _service.AnalisarAsync(UsuarioLogadoId, enviados, ct));
     }
 
-    private static async Task<byte[]> LerLimitadoAsync(IFormFile arquivo, CancellationToken ct)
+    private static async Task<byte[]> LerLimitadoAsync(IFormFile arquivo, int limiteBytes, CancellationToken ct)
     {
-        var limite = UploadAnaliseService.TamanhoMaximoArquivo + 1;
+        var limite = limiteBytes + 1;
         await using var stream = arquivo.OpenReadStream();
         using var memoria = new MemoryStream();
         var buffer = new byte[81_920];

@@ -930,6 +930,25 @@
           }
         }
       },
+      "SixLabors.ImageSharp/4.1.4": {
+        "type": "package",
+        "dependencies": {
+          "System.IO.Hashing": "8.0.0"
+        },
+        "compile": {
+          "lib/net8.0/SixLabors.ImageSharp.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/SixLabors.ImageSharp.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "build/_._": {}
+        }
+      },
       "Swashbuckle.AspNetCore.SwaggerUI/11.0.0": {
         "type": "package",
         "compile": {
@@ -1024,6 +1043,22 @@
           "lib/net10.0/System.IdentityModel.Tokens.Jwt.dll": {
             "related": ".xml"
           }
+        }
+      },
+      "System.IO.Hashing/8.0.0": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/System.IO.Hashing.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/System.IO.Hashing.dll": {
+            "related": ".xml"
+          }
+        },
+        "build": {
+          "buildTransitive/net6.0/_._": {}
         }
       },
       "System.Memory.Data/8.0.1": {
@@ -1185,6 +1220,7 @@
           "Microsoft.AspNetCore.OpenApi": "10.0.14",
           "Microsoft.EntityFrameworkCore": "10.0.0",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.0",
+          "SixLabors.ImageSharp": "4.1.4",
           "Swashbuckle.AspNetCore.SwaggerUI": "11.0.0",
           "System.Security.Cryptography.Pkcs": "10.0.13"
         },
@@ -2500,6 +2536,26 @@
         "packageIcon.png"
       ]
     },
+    "SixLabors.ImageSharp/4.1.4": {
+      "sha512": "AEqFUiwql3qAwCg9jSRThU7ObOxvLYvAwKtctRuB/bIH/xMf10b2X+sVK5bwSHEafIp1AdDM4l71nzr/EJIcow==",
+      "type": "package",
+      "path": "sixlabors.imagesharp/4.1.4",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE",
+        "build/SixLabors.ImageSharp.props",
+        "build/SixLabors.ImageSharp.targets",
+        "build/net472/SixLabors.Licensing.dll",
+        "build/net6.0/SixLabors.Licensing.dll",
+        "build/net8.0/SixLabors.Licensing.dll",
+        "lib/net8.0/SixLabors.ImageSharp.dll",
+        "lib/net8.0/SixLabors.ImageSharp.xml",
+        "sixlabors.imagesharp.128.png",
+        "sixlabors.imagesharp.4.1.4.nupkg.sha512",
+        "sixlabors.imagesharp.nuspec"
+      ]
+    },
     "Swashbuckle.AspNetCore.SwaggerUI/11.0.0": {
       "sha512": "WvmQe52t2Gei4j1zBPV6euNqdlOlE300p4ce1GTd7hJLV8sLEyIuwJ7IGcK/WK87G2OpEoIb3k2MxMhdQahWrA==",
       "type": "package",
@@ -2623,6 +2679,36 @@
         "lib/netstandard2.0/System.IdentityModel.Tokens.Jwt.xml",
         "system.identitymodel.tokens.jwt.8.19.2.nupkg.sha512",
         "system.identitymodel.tokens.jwt.nuspec"
+      ]
+    },
+    "System.IO.Hashing/8.0.0": {
+      "sha512": "ne1843evDugl0md7Fjzy6QjJrzsjh46ZKbhf8GwBXb5f/gw97J4bxMs0NQKifDuThh/f0bZ0e62NPl1jzTuRqA==",
+      "type": "package",
+      "path": "system.io.hashing/8.0.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "Icon.png",
+        "LICENSE.TXT",
+        "PACKAGE.md",
+        "THIRD-PARTY-NOTICES.TXT",
+        "buildTransitive/net461/System.IO.Hashing.targets",
+        "buildTransitive/net462/_._",
+        "buildTransitive/net6.0/_._",
+        "buildTransitive/netcoreapp2.0/System.IO.Hashing.targets",
+        "lib/net462/System.IO.Hashing.dll",
+        "lib/net462/System.IO.Hashing.xml",
+        "lib/net6.0/System.IO.Hashing.dll",
+        "lib/net6.0/System.IO.Hashing.xml",
+        "lib/net7.0/System.IO.Hashing.dll",
+        "lib/net7.0/System.IO.Hashing.xml",
+        "lib/net8.0/System.IO.Hashing.dll",
+        "lib/net8.0/System.IO.Hashing.xml",
+        "lib/netstandard2.0/System.IO.Hashing.dll",
+        "lib/netstandard2.0/System.IO.Hashing.xml",
+        "system.io.hashing.8.0.0.nupkg.sha512",
+        "system.io.hashing.nuspec",
+        "useSharedDesignerContext.txt"
       ]
     },
     "System.Memory.Data/8.0.1": {
@@ -2881,24 +2967,31 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\USER\\.nuget\\packages\\": {}
+    "C:\\Users\\23971603823\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\USER\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
+      "projectUniqueName": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
       "projectName": "SurveillanceAPI.Test",
-      "projectPath": "C:\\Users\\USER\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
-      "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\USER\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\obj\\",
+      "projectPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
+      "packagesPath": "C:\\Users\\23971603823\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\USER\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\23971603823\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -2906,8 +2999,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\USER\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj": {
-              "projectPath": "C:\\Users\\USER\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj"
+            "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj": {
+              "projectPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj"
             }
           }
         }
@@ -2962,7 +3055,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.404/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

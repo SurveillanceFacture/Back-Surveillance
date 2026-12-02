@@ -11,124 +11,157 @@ namespace SurveillanceAPI.Applications.Upload;
 public static class ComposicaoAnalise
 {
     public static AnaliseDocumento Compor(
-        NotaFiscalDto nota,
-        MovimentacaoErpDto erp,
-        IReadOnlyCollection<ProdutoCatalogo> catalogo,
-        AnalisadorDocumento analisador)
+    NotaFiscalDto nota,
+    MovimentacaoErpDto erp,
+    IReadOnlyCollection<ProdutoCatalogo> catalogo,
+    AnalisadorDocumento analisador)
+{
+    var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
+
+    // O primeiro lançamento (mais antigo) é o original; os demais da mesma chave são repetições.
+    var lancamentos = erp.Movimentacoes
+        .Where(m => ChaveDfe.Normalizar(m.Documento?.Chave) == chave)
+        .OrderBy(m => m.DataLancamento)
+        .ThenBy(m => m.IdLancamento, StringComparer.Ordinal)
+        .ToList();
+
+    var temLancamento = lancamentos.Count > 0;
+
+    // Achados do documento inteiro, que valem mesmo quando o resto da análise é outra.
+    var extras = new List<DivergenciaAnalisada>();
+    if (nota.ChaveInvalida) extras.Add(ChaveInvalida(nota));
+
+    AnaliseDocumento principal;
+
+    if (nota.NaoAutorizada)
     {
-        var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
-        var temLancamento = erp.Movimentacoes.Any(m => ChaveDfe.Normalizar(m.Documento?.Chave) == chave);
+        // Cancelada/denegada: não há o que comparar item a item. Lançada no ERP é problema; sem lançamento está certo.
+        principal = temLancamento
+            ? Unica(NotaNaoAutorizadaLancada(nota) with { ImpactoFinanceiro = ImpactoDivergencia.Arredondar(nota.ValorTotal) })
+            : new AnaliseDocumento([], []);
+    }
+    else if (!temLancamento)
+    {
+        principal = Unica(NotaSemLancamento(nota) with { ImpactoFinanceiro = ImpactoDivergencia.Arredondar(nota.ValorTotal) });
+    }
+    else
+    {
+        var repetidos = lancamentos.Skip(1).ToList();
+        if (repetidos.Count > 0) extras.Add(LancamentoDuplicado(nota, repetidos));
 
-        if (nota.NaoAutorizada)
-            return temLancamento
-                ? Unica(NotaNaoAutorizadaLancada(nota))
-                : new AnaliseDocumento([], []);
-
-        if (!temLancamento)
-            return Unica(NotaSemLancamento(nota));
-
-        var normalizado = NormalizadorErp.Normalizar(nota, erp, catalogo, chave);
+        var erpUnico = repetidos.Count == 0 ? erp : SemLancamentos(erp, repetidos);
+        var normalizado = NormalizadorErp.Normalizar(nota, erpUnico, catalogo, chave);
         var analise = analisador.Analisar(normalizado.Nota, normalizado.Erp, ncmVemDoCadastro: true);
 
-        return Ajustar(analise, normalizado.Pendencias);
+        analise = Ajustar(analise, normalizado.Pendencias);
+        analise = UnidadesNaoConvertidas(analise, nota, RegistroFiscal.PorEan(catalogo));
+
+        var conferido = normalizado.Erp.Movimentacoes
+            .FirstOrDefault(m => ChaveDfe.Normalizar(m.Documento?.Chave) == chave);
+
+        principal = ImpactoDivergencia.Preencher(analise, normalizado.Nota, conferido);
     }
 
-    private static AnaliseDocumento Ajustar(AnaliseDocumento analise, IReadOnlyList<PendenciaNormalizacao> pendencias)
+    return extras.Count == 0
+        ? principal
+        : new AnaliseDocumento(principal.Divergencias.Concat(extras).ToList(), principal.Planos);
+}
+
+private static MovimentacaoErpDto SemLancamentos(
+    MovimentacaoErpDto erp, IReadOnlyCollection<LancamentoMovimentacaoDto> remover) => new()
+{
+    Loja = erp.Loja,
+    Competencia = erp.Competencia,
+    Sistema = erp.Sistema,
+    Gerado_em = erp.Gerado_em,
+    TotalMovimentacoes = erp.TotalMovimentacoes,
+    Movimentacoes = erp.Movimentacoes.Where(m => !remover.Any(r => ReferenceEquals(r, m))).ToList()
+};
+
+// Nota em unidade de compra (CX) lançada com a mesma quantidade em UN: o motor vê "30 x 5" e "13,005 x 78,03",
+// duas divergências falsas. Elas viram uma só, com o impacto em unidades e em R$ no custo unitário.
+private static AnaliseDocumento UnidadesNaoConvertidas(
+    AnaliseDocumento analise, NotaFiscalDto nota, IReadOnlyDictionary<string, ProdutoCatalogo> porEan)
+{
+    var remover = new List<DivergenciaAnalisada>();
+    var novas = new List<DivergenciaAnalisada>();
+
+    foreach (var a in analise.Divergencias)
     {
-        if (pendencias.Count == 0) return analise;
+        var d = a.Divergencia;
+        if (d.CampoComparado != "Quantidade" || d.NumeroItem is not { } n) continue;
 
-        var mantidas = analise.Divergencias.ToList();
-        var novas = new List<DivergenciaAnalisada>();
+        var original = nota.Itens.FirstOrDefault(i => i.NumeroItem == n);
+        if (original is null) continue;
+        if (!porEan.TryGetValue((original.Ean ?? string.Empty).Trim(), out var produto)) continue;
+        if (produto.Fator <= 1 || produto.UnidadeCompra.Length == 0) continue;
 
-        foreach (var p in pendencias)
-        {
-            switch (p.Tipo)
+        var unidadeNota = (original.Unidade ?? string.Empty).Trim();
+        if (!string.Equals(unidadeNota, produto.UnidadeCompra, StringComparison.OrdinalIgnoreCase)) continue;
+
+        // O ERP lançou exatamente a quantidade em caixas, sem multiplicar pelo fator.
+        if (ImpactoDivergencia.Ler(d.ValorERP) != original.Quantidade) continue;
+
+        remover.Add(a);
+
+        // O valor unitário só some se o ERP também usou o preço da caixa; outro valor é erro à parte.
+        remover.AddRange(analise.Divergencias.Where(x =>
+            x.Divergencia.NumeroItem == n
+            && x.Divergencia.CampoComparado == "ValorUnitario"
+            && ImpactoDivergencia.Ler(x.Divergencia.ValorERP) == original.ValorUnitario));
+
+        var unidades = original.Quantidade * produto.Fator - original.Quantidade;
+        var custoUnidade = original.ValorUnitario / produto.Fator;
+
+        novas.Add(Nova(
+                TiposFato.UnidadeNaoConvertida, "Unidade", nameof(GravidadeDivergencia.Alta),
+                n, produto.Codigo, original.Ean,
+                $"{original.Quantidade * produto.Fator} {produto.UnidadeEstoque}",
+                $"{original.Quantidade} {produto.UnidadeEstoque}",
+                $"O item {n} veio em {produto.UnidadeCompra} (fator {produto.Fator}) mas foi lançado como {original.Quantidade} unidade(s) de estoque.",
+                "Ajustar a quantidade e o valor unitário do lançamento no ERP para a unidade de estoque.",
+                MotivosSemCorrecao.UnidadeNaoConvertida)
+            with
             {
-                case TiposPendencia.ProdutoNaoCadastrado when p.Ean.Length > 0:
-                    mantidas.RemoveAll(a => a.Divergencia.NumeroItem == p.NumeroItem);
-                    novas.Add(ProdutoNaoCadastrado(p));
-                    break;
-
-                case TiposPendencia.UnidadeSemFator:
-                    mantidas.RemoveAll(a => a.Divergencia.NumeroItem == p.NumeroItem);
-                    novas.Add(UnidadeSemFator(p));
-                    break;
-
-                case TiposPendencia.ProdutoErpNaoCadastrado:
-                    if (novas.Any(n => n.Divergencia.TipoDivergencia == TiposFato.ProdutoErpNaoCadastrado
-                                       && n.Divergencia.CodigoProduto == p.CodigoProduto))
-                        break;
-
-                    mantidas.RemoveAll(a =>
-                        a.Divergencia.TipoDivergencia == ConciliacaoEngine.TipoItemSomenteNoErp
-                        && a.Divergencia.CodigoProduto == p.CodigoProduto
-                        && string.IsNullOrWhiteSpace(a.Divergencia.Ean));
-                    novas.Add(ProdutoErpNaoCadastrado(p));
-                    break;
-            }
-        }
-
-        mantidas.AddRange(novas);
-
-        var planos = analise.Planos
-            .Where(pl => mantidas.Any(a => a.Alteracao is not null && a.Alvo == pl.Alvo))
-            .ToList();
-
-        return new AnaliseDocumento(mantidas, planos);
+                ImpactoUnidades = unidades,
+                ImpactoFinanceiro = ImpactoDivergencia.Arredondar(unidades * custoUnidade)
+            });
     }
 
-    private static AnaliseDocumento Unica(DivergenciaAnalisada d) => new([d], []);
+    if (remover.Count == 0) return analise;
 
-    private static DivergenciaAnalisada NotaSemLancamento(NotaFiscalDto nota) =>
-        Nova(TiposFato.NotaSemLancamento, "Lancamento", nameof(GravidadeDivergencia.Alta),
-            null, null, null, "Nota emitida", "Sem lançamento",
-            $"A nota {nota.NumeroNota} não tem nenhum lançamento no ERP.",
-            "Lançar a nota no ERP ou confirmar por que não foi lançada.",
-            MotivosSemCorrecao.NotaSemLancamento);
+    var mantidas = analise.Divergencias.Where(a => !remover.Contains(a)).ToList();
+    mantidas.AddRange(novas);
 
-    private static DivergenciaAnalisada NotaNaoAutorizadaLancada(NotaFiscalDto nota) =>
-        Nova(TiposFato.NotaNaoAutorizadaLancada, "Autorizacao", nameof(GravidadeDivergencia.Critica),
-            null, null, null, $"Protocolo {nota.StatusProtocolo}", "Lançada",
-            $"A nota {nota.NumeroNota} foi cancelada ou denegada, mas está lançada no ERP.",
-            "Conferir e estornar o lançamento no ERP.",
-            MotivosSemCorrecao.NotaNaoAutorizadaLancada);
+    var planos = analise.Planos
+        .Where(pl => mantidas.Any(a => a.Alteracao is not null && a.Alvo == pl.Alvo))
+        .ToList();
 
-    private static DivergenciaAnalisada ProdutoNaoCadastrado(PendenciaNormalizacao p) =>
-        Nova(TiposFato.ProdutoNaoCadastrado, "Catalogo", nameof(GravidadeDivergencia.Alta),
-            p.NumeroItem, null, p.Ean, "Consta na nota", "Fora do catálogo",
-            $"O EAN {p.Ean} (item {p.NumeroItem}) não consta no catálogo de produtos.",
-            "Atualizar o catálogo e enviar a nota novamente.",
-            MotivosSemCorrecao.CatalogoDesatualizado);
+    return new AnaliseDocumento(mantidas, planos);
+}
 
-    private static DivergenciaAnalisada UnidadeSemFator(PendenciaNormalizacao p) =>
-        Nova(TiposFato.UnidadeSemFator, "Unidade", nameof(GravidadeDivergencia.Media),
-            p.NumeroItem, null, p.Ean, p.Unidade, "Sem fator no catálogo",
-            $"A unidade '{p.Unidade}' do item {p.NumeroItem} não tem fator de conversão no catálogo.",
-            "Cadastrar o fator no catálogo e enviar a nota novamente.",
-            MotivosSemCorrecao.UnidadeSemFator);
+private static DivergenciaAnalisada ChaveInvalida(NotaFiscalDto nota) =>
+    Nova(TiposFato.ChaveInvalida, "ChaveAcesso", nameof(GravidadeDivergencia.Critica),
+            null, null, null, "Dígito verificador inválido", "Chave válida",
+            $"A chave de acesso da nota {nota.NumeroNota} tem dígito verificador inválido.",
+            "Verificar a autenticidade do documento na origem antes de aproveitar crédito.",
+            MotivosSemCorrecao.ChaveInvalida)
+        with { ImpactoFinanceiro = ImpactoDivergencia.Arredondar(nota.ValorTotal) };
 
-    private static DivergenciaAnalisada ProdutoErpNaoCadastrado(PendenciaNormalizacao p) =>
-        Nova(TiposFato.ProdutoErpNaoCadastrado, "Catalogo", nameof(GravidadeDivergencia.Alta),
-            null, p.CodigoProduto, null, "Não consta na nota", "Fora do catálogo",
-            $"O produto de código {p.CodigoProduto} foi lançado no ERP, mas não consta no catálogo.",
-            "Atualizar o catálogo e enviar a nota novamente.",
-            MotivosSemCorrecao.CatalogoDesatualizado);
+private static DivergenciaAnalisada LancamentoDuplicado(
+    NotaFiscalDto nota, IReadOnlyList<LancamentoMovimentacaoDto> repetidos)
+{
+    var itens = repetidos.SelectMany(l => l.Itens).Where(i => i is not null).ToList();
 
-    private static DivergenciaAnalisada Nova(
-        string tipo, string campo, string gravidade, int? numeroItem, string? codigoProduto, string? ean,
-        string valorXml, string valorErp, string descricao, string acao, string motivoSemCorrecao) =>
-        new(new DivergenciasDto
-            {
-                NumeroItem = numeroItem,
-                CodigoProduto = codigoProduto,
-                Ean = ean,
-                TipoDivergencia = tipo,
-                CampoComparado = campo,
-                ValorXML = valorXml,
-                ValorERP = valorErp,
-                Gravidade = gravidade,
-                Descricao = descricao,
-                AcaoRecomendada = acao
-            },
-            Alvo: null, Alteracao: null, MotivoSemCorrecao: motivoSemCorrecao);
+    return Nova(TiposFato.LancamentoDuplicado, "Lancamento", nameof(GravidadeDivergencia.Alta),
+            null, null, null, "1 lançamento", $"{repetidos.Count + 1} lançamentos",
+            $"A nota {nota.NumeroNota} foi lançada {repetidos.Count + 1} vezes no ERP.",
+            "Estornar o lançamento repetido no ERP.",
+            MotivosSemCorrecao.LancamentoDuplicado)
+        with
+        {
+            ImpactoFinanceiro = ImpactoDivergencia.Arredondar(itens.Sum(i => i.ValorTotal)),
+            ImpactoUnidades = itens.Sum(i => i.Quantidade)
+        };
+}
 }

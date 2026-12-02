@@ -107,6 +107,7 @@ if (!builder.Environment.IsDevelopment()
 
 builder.Services.AddScoped<AutenticacaoService>();
 builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddSingleton<ProcessadorFotoPerfil>();
 builder.Services.AddScoped<LojaService>();
 
 

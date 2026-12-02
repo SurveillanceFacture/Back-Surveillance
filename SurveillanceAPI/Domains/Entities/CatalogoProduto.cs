@@ -11,6 +11,7 @@ public class CatalogoProduto
     public string Ean { get; private set; } = string.Empty;
     public string Descricao { get; private set; } = string.Empty;
     public string Ncm { get; private set; } = string.Empty;
+    public decimal CustoReferencia { get; private set; }
     public string UnidadeEstoque { get; private set; } = null!;
     public string UnidadeCompra { get; private set; } = string.Empty;
     public decimal Fator { get; private set; }
@@ -20,7 +21,7 @@ public class CatalogoProduto
 
     public CatalogoProduto(
         Guid auditorUsuarioId, string codigo, string ean, string descricao, string ncm,
-        string unidadeEstoque, string unidadeCompra, decimal fator, DateTime atualizadoEm)
+        string unidadeEstoque, string unidadeCompra, decimal fator, DateTime atualizadoEm, decimal custoReferencia = 0m)
     {
         CatalogoProdutoId = Guid.NewGuid();
         AuditorUsuarioId = auditorUsuarioId;
@@ -32,5 +33,6 @@ public class CatalogoProduto
         UnidadeCompra = unidadeCompra;
         Fator = fator;
         AtualizadoEm = atualizadoEm;
+        CustoReferencia = custoReferencia;
     }
 }

@@ -11,6 +11,9 @@ public class AppDbContext : DbContext
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<TipoUsuario> TiposUsuario => Set<TipoUsuario>();
     public DbSet<Loja> Lojas => Set<Loja>();
+    public DbSet<UsuarioFoto> UsuarioFotos => Set<UsuarioFoto>();
+    public DbSet<NotaFiscalRegistro> NotasFiscaisRegistradas => Set<NotaFiscalRegistro>();
+    public DbSet<EventoFiscalRegistro> EventosFiscais => Set<EventoFiscalRegistro>();
     public DbSet<CatalogoProduto> CatalogoProdutos => Set<CatalogoProduto>();
     public DbSet<ErpMes> ErpMeses => Set<ErpMes>();
     public DbSet<Comparacao> Comparacoes => Set<Comparacao>();

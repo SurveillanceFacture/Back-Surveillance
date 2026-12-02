@@ -16,6 +16,7 @@ public class CatalogoProdutoConfiguration : IEntityTypeConfiguration<CatalogoPro
         builder.Property(p => p.Ean).IsRequired().HasMaxLength(14);
         builder.Property(p => p.Descricao).IsRequired().HasMaxLength(300);
         builder.Property(p => p.Ncm).IsRequired().HasMaxLength(8);
+        builder.Property(p => p.CustoReferencia).HasPrecision(18, 4);
         builder.Property(p => p.UnidadeEstoque).IsRequired().HasMaxLength(6);
         builder.Property(p => p.UnidadeCompra).IsRequired().HasMaxLength(6);
         builder.Property(p => p.Fator).HasPrecision(18, 4);

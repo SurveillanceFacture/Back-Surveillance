@@ -93,7 +93,6 @@ public class CatalogoService
 
         var erros = new List<string>();
         var entidades = new List<CatalogoProduto>(produtos.Count);
-        // O banco compara sem diferenciar maiúsculas (índice único): "p001" e "P001" colidiriam lá.
         var codigos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         for (var i = 0; i < produtos.Count; i++)
@@ -128,14 +127,17 @@ public class CatalogoService
                 erros.Add($"{rotulo}: NCM deve ter 8 dígitos.");
 
             if (estoque.Length is 0 or > 6) erros.Add($"{rotulo}: unidade de estoque vazia ou com mais de 6 caracteres.");
-
+            
+            if (p.CustoReferencia < 0 || p.CustoReferencia > 1_000_000)
+                erros.Add($"{rotulo}: custo de referência inválido.");
+            
             if (compra.Length > 6) erros.Add($"{rotulo}: unidade de compra com mais de 6 caracteres.");
             else if (compra.Length > 0 && (fator <= 0 || fator > 100_000))
                 erros.Add($"{rotulo}: fator da embalagem de compra deve ser maior que zero.");
 
             if (erros.Count == 0)
                 entidades.Add(new CatalogoProduto(auditorId, codigo, ean, descricao, ncm, estoque, compra,
-                    compra.Length > 0 ? fator : 0m, agora));
+                    compra.Length > 0 ? fator : 0m, agora, p.CustoReferencia));
         }
 
         if (erros.Count > 0)
@@ -148,7 +150,6 @@ public class CatalogoService
         return entidades;
     }
 
-    // Texto vindo do arquivo vai para a mensagem de erro: limita o tamanho e tira o que não é imprimível.
     private static string Seguro(string texto)
     {
         var curto = texto.Length > 30 ? texto[..30] : texto;
@@ -163,6 +164,7 @@ public class CatalogoService
         {
             TotalProdutos = produtos.Count,
             SemEan = produtos.Count - comEan.Count,
+            ProdutosSemCusto = produtos.Count(p => p.CustoReferencia <= 0),
             EansRepetidos = comEan.GroupBy(p => p.Ean).Count(g => g.Count() > 1),
             AtualizadoEm = produtos.Count == 0 ? null : produtos.Max(p => p.AtualizadoEm)
         };

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Applications.Catalogo;
 using SurveillanceAPI.Applications.Correcao;
@@ -10,16 +11,23 @@ using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.UploadDto;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Infraestructure.Persistence;
+using static SurveillanceAPI.Applications.Upload.NfeXmlParser;
 
 namespace SurveillanceAPI.Applications.Upload;
 
 public sealed record ArquivoXmlEnviado(string Nome, byte[] Conteudo);
 
+// Recebe XMLs soltos e/ou ZIPs. Eventos (cancelamento) são lidos primeiro; depois cada nota é comparada com o
+// ERP guardado da loja e gravada como Comparacao + fato fiscal. Divergência NÃO recusa o arquivo: vira registro.
 public class UploadAnaliseService
 {
+    // Arquivos enviados (um ZIP conta como um). Depois de abrir os ZIPs, o teto é MaximoXmls.
     public const int MaximoArquivos = 200;
+    public const int MaximoXmls = 6000;
     public const int TamanhoMaximoArquivo = 2_000_000;
+    public const int TamanhoMaximoZip = 60_000_000;
     private const int MesesConsiderados = 12;
+    private const int LimiteRespostaDetalhada = 200;
 
     private static readonly JsonSerializerOptions Opcoes = new(JsonSerializerDefaults.Web);
 
@@ -43,37 +51,109 @@ public class UploadAnaliseService
         _log = log;
     }
 
-    public async Task<ResultadoUploadDto> AnalisarAsync(
-        Guid auditorId, IReadOnlyList<ArquivoXmlEnviado> arquivos, CancellationToken ct)
+    private sealed record NotaPendente(string Nome, byte[] Conteudo);
+
+    private sealed class Contexto
     {
-        if (arquivos.Count == 0)
+        public required IReadOnlyCollection<ProdutoCatalogo> Produtos { get; init; }
+        public required IReadOnlyDictionary<string, ProdutoCatalogo> ProdutosPorEan { get; init; }
+        public required Dictionary<string, Loja> Lojas { get; init; }
+        public required HashSet<string> Cancelamentos { get; init; }
+        public required Dictionary<string, int> Copias { get; init; }
+        public Dictionary<Guid, MovimentacaoErpDto?> Erps { get; } = new();
+        public HashSet<string> Vistas { get; } = new(StringComparer.Ordinal);
+    }
+
+    public async Task<ResultadoUploadDto> AnalisarAsync(
+        Guid auditorId, IReadOnlyList<ArquivoXmlEnviado> enviados, CancellationToken ct)
+    {
+        if (enviados.Count == 0)
             throw new DomainException("Envie ao menos um XML.");
 
-        if (arquivos.Count > MaximoArquivos)
-            throw new DomainException($"Envie no máximo {MaximoArquivos} XMLs por vez.");
+        if (enviados.Count > MaximoArquivos)
+            throw new DomainException($"Envie no máximo {MaximoArquivos} arquivos por vez.");
 
         var produtos = await _catalogo.ObterProdutosAsync(auditorId, ct);
         if (produtos.Count == 0)
             throw new DomainException("Envie o catálogo de produtos antes de analisar notas.");
 
+        var resultados = new List<ArquivoResultadoDto>();
+
+        // 1) Abre os ZIPs. ZIP ruim é recusado sozinho, sem derrubar o resto do envio.
+        var xmls = new List<ArquivoXmlEnviado>();
+        var ignorados = 0;
+
+        foreach (var arquivo in enviados)
+        {
+            if (!ExpansorZip.EhZip(arquivo.Conteudo))
+            {
+                xmls.Add(arquivo);
+                continue;
+            }
+
+            try
+            {
+                var expansao = ExpansorZip.Expandir(arquivo.Conteudo);
+                xmls.AddRange(expansao.Arquivos);
+                ignorados += expansao.Ignorados;
+            }
+            catch (DomainException ex)
+            {
+                resultados.Add(Recusado(NomeSeguro(arquivo.Nome), ex.Message));
+            }
+        }
+
+        if (xmls.Count > MaximoXmls)
+            throw new DomainException($"O envio tem mais de {MaximoXmls} XMLs. Divida em partes.");
+
         var lojas = (await _db.Lojas
+                .AsNoTracking()
                 .Where(l => l.AuditorUsuarioId == auditorId && l.StatusLoja)
                 .ToListAsync(ct))
             .ToDictionary(l => l.Cnpj, StringComparer.Ordinal);
 
-        var erpsPorLoja = new Dictionary<Guid, MovimentacaoErpDto?>();
-        var chavesVistas = new HashSet<string>(StringComparer.Ordinal);
-        var resultados = new List<ArquivoResultadoDto>(arquivos.Count);
+        // 2) Primeira passada: eventos são gravados agora; notas ficam na fila e têm as cópias contadas.
+        var eventosConhecidos = (await _db.EventosFiscais
+                .AsNoTracking()
+                .Where(e => e.AuditorUsuarioId == auditorId)
+                .Select(e => e.Chave + "|" + e.TipoEvento)
+                .ToListAsync(ct))
+            .ToHashSet(StringComparer.Ordinal);
 
-        foreach (var arquivo in arquivos)
+        var pendentes = new List<NotaPendente>();
+        var copias = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        foreach (var xml in xmls)
         {
             ct.ThrowIfCancellationRequested();
-            var nome = NomeSeguro(arquivo.Nome);
+            var nome = NomeSeguro(xml.Nome);
 
             try
             {
-                resultados.Add(await ProcessarAsync(
-                    auditorId, nome, arquivo.Conteudo, produtos, lojas, erpsPorLoja, chavesVistas, ct));
+                if (xml.Conteudo.Length == 0) throw new DomainException("O arquivo está vazio.");
+                if (xml.Conteudo.Length > TamanhoMaximoArquivo) throw new DomainException("O arquivo excede 2 MB.");
+
+                XDocument documento;
+                using (var stream = new MemoryStream(xml.Conteudo))
+                    documento = Carregar(stream);
+
+                switch (Classificar(documento))
+                {
+                    case TipoDocumentoXml.Evento:
+                        resultados.Add(await RegistrarEventoAsync(auditorId, nome, documento, eventosConhecidos, ct));
+                        break;
+
+                    case TipoDocumentoXml.Nota:
+                    {
+                        var chave = ChaveDoDocumento(documento);
+                        copias[chave] = copias.GetValueOrDefault(chave) + 1;
+                        pendentes.Add(new NotaPendente(nome, xml.Conteudo));
+                        break;
+                    }
+
+                    default:
+                        throw new DomainException("O arquivo não é uma NF-e, uma NFC-e nem um evento fiscal.");
+                }
             }
             catch (DomainException ex)
             {
@@ -85,11 +165,54 @@ public class UploadAnaliseService
             }
             catch (Exception ex)
             {
-                _log.LogError(ex, "Falha inesperada ao analisar um XML do upload.");
+                _log.LogError(ex, "Falha inesperada ao ler um arquivo do upload.");
                 _db.ChangeTracker.Clear();
-                resultados.Add(Recusado(nome, "Falha inesperada ao analisar este arquivo."));
+                resultados.Add(Recusado(nome, "Falha inesperada ao ler este arquivo."));
             }
         }
+
+        // 3) Segunda passada: notas, já sabendo quais foram canceladas por evento (deste envio ou de antes).
+        var contexto = new Contexto
+        {
+            Produtos = produtos,
+            ProdutosPorEan = RegistroFiscal.PorEan(produtos),
+            Lojas = lojas,
+            Copias = copias,
+            Cancelamentos = (await _db.EventosFiscais
+                    .AsNoTracking()
+                    .Where(e => e.AuditorUsuarioId == auditorId && e.TipoEvento == EventoFiscalRegistro.Cancelamento)
+                    .Select(e => e.Chave)
+                    .ToListAsync(ct))
+                .ToHashSet(StringComparer.Ordinal)
+        };
+
+        foreach (var pendente in pendentes)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            try
+            {
+                resultados.Add(await ProcessarNotaAsync(auditorId, pendente, contexto, ct));
+            }
+            catch (DomainException ex)
+            {
+                _db.ChangeTracker.Clear();
+                resultados.Add(Recusado(pendente.Nome, ex.Message));
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                // Detalhe técnico só no log: a mensagem ao auditor não revela nada do servidor nem do arquivo.
+                _log.LogError(ex, "Falha inesperada ao analisar um XML do upload.");
+                _db.ChangeTracker.Clear();
+                resultados.Add(Recusado(pendente.Nome, "Falha inesperada ao analisar este arquivo."));
+            }
+        }
+
+        var resumido = resultados.Count > LimiteRespostaDetalhada;
 
         return new ResultadoUploadDto
         {
@@ -97,53 +220,121 @@ public class UploadAnaliseService
             Conformes = resultados.Count(r => r.Situacao == "Conforme"),
             ComDivergencias = resultados.Count(r => r.Situacao == "ComDivergencias"),
             Recusados = resultados.Count(r => r.Situacao == "Recusado"),
-            Arquivos = resultados
+            Duplicados = resultados.Count(r => r.Situacao == "Duplicado"),
+            JaAnalisadas = resultados.Count(r => r.Situacao == "JaAnalisada"),
+            EventosRegistrados = resultados.Count(r => r.Situacao == "EventoRegistrado"),
+            Ignorados = ignorados,
+            Resumido = resumido,
+            Arquivos = resumido
+                ? resultados.Where(r => r.Situacao != "Conforme").Select(r => r.SemDetalhes()).ToList()
+                : resultados
         };
     }
 
-    private async Task<ArquivoResultadoDto> ProcessarAsync(
-        Guid auditorId,
-        string nome,
-        byte[] conteudo,
-        IReadOnlyCollection<ProdutoCatalogo> produtos,
-        Dictionary<string, Loja> lojas,
-        Dictionary<Guid, MovimentacaoErpDto?> erpsPorLoja,
-        HashSet<string> chavesVistas,
-        CancellationToken ct)
+    private async Task<ArquivoResultadoDto> RegistrarEventoAsync(
+        Guid auditorId, string nome, XDocument documento, HashSet<string> conhecidos, CancellationToken ct)
     {
-        if (conteudo.Length == 0)
-            throw new DomainException("O arquivo está vazio.");
+        var evento = EventoXmlParser.Converter(documento);
 
-        if (conteudo.Length > TamanhoMaximoArquivo)
-            throw new DomainException("O arquivo excede 2 MB.");
+        if (!conhecidos.Add(evento.Chave + "|" + evento.TipoEvento))
+            return new ArquivoResultadoDto
+            {
+                Arquivo = nome,
+                Situacao = "Duplicado",
+                ChaveAcesso = evento.Chave,
+                Motivo = "Este evento já foi registrado."
+            };
 
+        _db.EventosFiscais.Add(new EventoFiscalRegistro(
+            auditorId, evento.Chave, evento.TipoEvento, evento.DataEvento.DateTime,
+            evento.Protocolo, evento.CStat, DateTime.UtcNow));
+        await _db.SaveChangesAsync(ct);
+        _db.ChangeTracker.Clear();
+
+        return new ArquivoResultadoDto
+        {
+            Arquivo = nome,
+            Situacao = "EventoRegistrado",
+            ChaveAcesso = evento.Chave,
+            Resumo = evento.TipoEvento == EventoFiscalRegistro.Cancelamento
+                ? "Cancelamento registrado. Reenvie a nota para ela ser reavaliada."
+                : $"Evento {evento.TipoEvento} registrado."
+        };
+    }
+
+    private async Task<ArquivoResultadoDto> ProcessarNotaAsync(
+        Guid auditorId, NotaPendente pendente, Contexto ctx, CancellationToken ct)
+    {
         NotaFiscalDto nota;
-        using (var stream = new MemoryStream(conteudo))
-            nota = NfeXmlParser.Ler(stream);
+        using (var stream = new MemoryStream(pendente.Conteudo))
+            nota = Ler(stream);
 
-        if (!lojas.TryGetValue(Loja.NormalizarCnpj(nota.CnpjDaLoja), out var loja))
+        var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
+
+        if (!ctx.Vistas.Add(chave))
+            return new ArquivoResultadoDto
+            {
+                Arquivo = pendente.Nome,
+                Situacao = "Duplicado",
+                ChaveAcesso = chave,
+                NumeroNota = nota.NumeroNota,
+                Motivo = "Cópia de uma nota já analisada neste envio. Conta só como cópia no fechamento."
+            };
+
+        if (!ctx.Lojas.TryGetValue(Loja.NormalizarCnpj(nota.CnpjDaLoja), out var loja))
             throw new DomainException(
                 "Nenhuma loja ativa sua tem o CNPJ desta nota (destinatário numa NF-e, emitente numa NFC-e).");
 
-        var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
-        if (!chavesVistas.Add(chave))
-            throw new DomainException("Esta nota aparece mais de uma vez neste envio.");
-
-        if (!erpsPorLoja.TryGetValue(loja.LojaId, out var erp))
+        if (!ctx.Erps.TryGetValue(loja.LojaId, out var erp))
         {
             erp = await CarregarErpAsync(loja.LojaId, ct);
-            erpsPorLoja[loja.LojaId] = erp;
+            ctx.Erps[loja.LojaId] = erp;
         }
 
         if (erp is null)
             throw new DomainException(
                 $"Não há arquivo do ERP guardado para a loja {loja.RazaoSocial}. Envie o ERP do mês primeiro.");
 
-        var analise = ComposicaoAnalise.Compor(nota, erp, produtos, _analisador);
+        // Análise anterior desta nota: só dá para trocar se ninguém começou a tratá-la.
+        var anteriores = await _db.Comparacoes
+            .Include(c => c.Divergencias)
+            .Where(c => c.AuditorUsuarioId == auditorId && c.LojaId == loja.LojaId && c.ChaveDocumento == chave)
+            .ToListAsync(ct);
+
+        if (anteriores.Count > 0)
+        {
+            var comparacaoIds = anteriores.Select(c => c.ComparacaoId).ToList();
+            var divergenciaIds = anteriores.SelectMany(c => c.Divergencias).Select(d => d.DivergenciaId).ToList();
+
+            var emTratamento =
+                anteriores.Any(c => c.Divergencias.Any(d => d.Status != StatusDivergencia.Aberta))
+                || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(h.DivergenciaId), ct)
+                || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
+
+            if (emTratamento)
+            {
+                _db.ChangeTracker.Clear();
+                return new ArquivoResultadoDto
+                {
+                    Arquivo = pendente.Nome,
+                    Situacao = "JaAnalisada",
+                    ChaveAcesso = chave,
+                    NumeroNota = nota.NumeroNota,
+                    LojaRazaoSocial = loja.RazaoSocial,
+                    Motivo = "Esta nota já foi analisada e tem divergências em tratamento. A análise anterior foi mantida."
+                };
+            }
+        }
+
+        var cancelada = !nota.NaoAutorizada && ctx.Cancelamentos.Contains(chave);
+        if (cancelada) nota = nota.ComoCancelada();
+
+        var analise = ComposicaoAnalise.Compor(nota, erp, ctx.Produtos, _analisador);
         var transcricao = await _transcritor.TranscreverAsync(analise, ct);
+        var hash = CorrecaoService.HashNota(nota);
 
         var comparacao = new Comparacao(
-            loja.LojaId, auditorId, chave, CorrecaoService.HashNota(nota),
+            loja.LojaId, auditorId, chave, hash,
             nota.NumeroNota, nota.Serie, Loja.NormalizarCnpj(nota.CnpjEmitente), nota.ValorTotal,
             nota.DataEmissao, transcricao.Resumo, transcricao.ResumoPorIa, nota.NomeEmitente);
 
@@ -172,12 +363,39 @@ public class UploadAnaliseService
             });
         }
 
+        // Troca a análise antiga (toda em Aberta, sem histórico) pela nova.
+        foreach (var antiga in anteriores)
+        {
+            _db.Divergencias.RemoveRange(antiga.Divergencias.ToList());
+            _db.Comparacoes.Remove(antiga);
+        }
+
         _db.Comparacoes.Add(comparacao);
+
+        // Fato fiscal: atualiza no lugar se a nota já existia (evita colidir com o índice único).
+        var novo = RegistroFiscal.Montar(
+            nota, loja.LojaId, auditorId, hash, ctx.Copias.GetValueOrDefault(chave, 1),
+            ctx.ProdutosPorEan, DateTime.UtcNow);
+
+        var existente = await _db.NotasFiscaisRegistradas
+            .Include(r => r.Itens)
+            .FirstOrDefaultAsync(r => r.LojaId == loja.LojaId && r.Chave == chave, ct);
+
+        if (existente is null)
+        {
+            _db.NotasFiscaisRegistradas.Add(novo);
+        }
+        else
+        {
+            _db.RemoveRange(existente.Itens.ToList());
+            existente.SubstituirPor(novo);
+        }
+
         await _db.SaveChangesAsync(ct);
 
-        return new ArquivoResultadoDto
+        var resultado = new ArquivoResultadoDto
         {
-            Arquivo = nome,
+            Arquivo = pendente.Nome,
             Situacao = divergencias.Count == 0 ? "Conforme" : "ComDivergencias",
             ComparacaoId = comparacao.ComparacaoId,
             ChaveAcesso = chave,
@@ -187,8 +405,13 @@ public class UploadAnaliseService
             TotalDivergencias = divergencias.Count,
             Divergencias = divergencias
         };
+
+        // Sem isso o ChangeTracker cresce a cada nota e um ZIP de milhares fica quadrático.
+        _db.ChangeTracker.Clear();
+        return resultado;
     }
 
+    // Une os meses guardados da loja: uma nota emitida num mês costuma ser lançada no seguinte.
     private async Task<MovimentacaoErpDto?> CarregarErpAsync(Guid lojaId, CancellationToken ct)
     {
         var meses = await _db.ErpMeses
@@ -223,6 +446,7 @@ public class UploadAnaliseService
         Motivo = motivo
     };
 
+    // O nome vem do cliente e volta na resposta: só o nome do arquivo, curto, sem caracteres de controle.
     private static string NomeSeguro(string? nome)
     {
         var simples = Path.GetFileName((nome ?? string.Empty).Replace('\\', '/'));

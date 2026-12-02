@@ -22,6 +22,10 @@ public class Divergencia
     public string? Transcricao { get; private set; }
     public bool TranscricaoGeradaPorIa { get; private set; }
     public string? MotivoSemCorrecao { get; private set; }
+    public string? Tipo { get; private set; }
+    public decimal? ImpactoFinanceiro { get; private set; }
+    public decimal? ImpactoUnidades { get; private set; }
+    public string? PorQueImporta { get; private set; }
 
     public Comparacao Comparacao { get; private set; } = null!;
     public Usuario? ResolvidoPorUsuario { get; private set; }
@@ -32,7 +36,9 @@ public class Divergencia
     private Divergencia() { }
 
     internal Divergencia(string campo, string? valorXml,
-                          GravidadeDivergencia gravidade)
+                          GravidadeDivergencia gravidade,string? motivoSemCorrecao = null,
+                          string? tipo = null, decimal? impactoFinanceiro = null, decimal? impactoUnidades = null,
+                          string? porQueImporta = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(campo);
         
@@ -43,7 +49,10 @@ public class Divergencia
             throw new DomainException("Gravidade inválida.");
 
         
-       
+        Tipo = tipo is { Length: > 60 } ? tipo[..60] : tipo;
+        ImpactoFinanceiro = impactoFinanceiro;
+        ImpactoUnidades = impactoUnidades;
+        PorQueImporta = porQueImporta is { Length: > 300 } ? porQueImporta[..300] : porQueImporta;      
         CampoComparado = campo.Trim();
         ValorXml = Truncar(valorXml);
         Gravidade = gravidade;

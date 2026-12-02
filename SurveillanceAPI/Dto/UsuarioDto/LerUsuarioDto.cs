@@ -10,6 +10,7 @@ public class LerUsuarioDto
     public bool Status { get; init; }
     public DateTime? DataCriacao { get; init; }
     public DateTime? UltimoAcesso {get; init; }
+    public string? FotoUrl { get; init; }
 
     // Coluna "Empresa" da lista de representantes.
     // Auditor: todas as lojas ativas pelas quais é responsável. Gerente: no máximo uma. Administrador: vazio.

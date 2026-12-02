@@ -8,7 +8,9 @@ public static class TiposFato
     public const string ValorDiferente = "ValorDiferente";
     public const string ItemAusenteNoErp = "ItemAusenteNoErp";
     public const string ItemSomenteNoErp = "ItemSomenteNoErp";
-
+    public const string LancamentoDuplicado = "LancamentoDuplicado";
+    public const string UnidadeNaoConvertida = "UnidadeNaoConvertida";
+    public const string ChaveInvalida = "ChaveInvalida";
     public const string NotaSemLancamento = "NotaSemLancamento";
     public const string NotaNaoAutorizadaLancada = "NotaNaoAutorizadaLancada";
     public const string ProdutoNaoCadastrado = "ProdutoNaoCadastrado";

@@ -159,4 +159,45 @@ public class UsuarioController : ControllerBase
     {
         return Ok(await _service.AlterarMeuEmailAsync(UsuarioLogadoId, dto, ct));
     }
+
+    // ---------- Foto de perfil ----------
+
+    /// <summary>O próprio usuário troca a foto. Aceita JPG, PNG ou WebP até 2 MB; é recortada em 256x256 e guardada em WebP.</summary>
+    [HttpPut("me/foto")]
+    [EnableRateLimiting("perfil")]
+    [Consumes("multipart/form-data")]
+    [RequestSizeLimit(ProcessadorFotoPerfil.LimiteBytes + 100_000)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> AlterarMinhaFoto(IFormFile arquivo, CancellationToken ct)
+    {
+        if (arquivo is null || arquivo.Length == 0)
+            throw new DomainException("Envie um arquivo.");
+
+        await using var stream = arquivo.OpenReadStream();
+        await _service.AlterarMinhaFotoAsync(UsuarioLogadoId, stream, ct);
+        return NoContent();
+    }
+
+    [HttpDelete("me/foto")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> RemoverMinhaFoto(CancellationToken ct)
+    {
+        await _service.RemoverMinhaFotoAsync(UsuarioLogadoId, ct);
+        return NoContent();
+    }
+
+    [HttpGet("{id:guid}/foto")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObterFoto(Guid id, CancellationToken ct)
+    {
+        var foto = await _service.ObterFotoAsync(id, ct);
+        if (foto is null) return NotFound();
+
+        Response.Headers.CacheControl = "private, max-age=86400";
+        return File(foto.Conteudo, foto.ContentType,
+            new DateTimeOffset(foto.AtualizadoEm, TimeSpan.Zero),
+            new Microsoft.Net.Http.Headers.EntityTagHeaderValue($"\"{foto.Hash}\""));
+    }
 }

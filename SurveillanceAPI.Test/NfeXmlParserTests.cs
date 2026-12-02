@@ -1,6 +1,8 @@
+using System.Xml;
 using System.Xml.Linq;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Upload;
+using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Exceptions;
 using Xunit;
 
@@ -357,14 +359,22 @@ public class NfeXmlParserTests
         var ex = Assert.Throws<DomainException>(() => NfeXmlParser.Ler(xml));
         Assert.Contains("protocolo", ex.Message);
     }
+    
+    [Fact]
+    public void Aceita_chave_com_digito_verificador_errado_e_marca_a_nota()
+    {
+      var xml = Nota50001.Replace(Chave50001, Chave50001DvErrado);
+
+      var nota = NfeXmlParser.Ler(xml);
+
+      Assert.True(nota.ChaveInvalida);
+      Assert.Equal(Chave50001DvErrado, nota.ChaveAcesso);
+    }
 
     [Fact]
-    public void Rejeita_chave_com_digito_verificador_errado()
+    public void Chave_correta_nao_e_marcada()
     {
-        var xml = Nota50001.Replace(Chave50001, Chave50001DvErrado);
-
-        var ex = Assert.Throws<DomainException>(() => NfeXmlParser.Ler(xml));
-        Assert.Contains("dígito verificador", ex.Message);
+      Assert.False(NfeXmlParser.Ler(Nota50001).ChaveInvalida);
     }
 
     [Fact]

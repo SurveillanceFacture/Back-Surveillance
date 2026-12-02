@@ -39,6 +39,12 @@ public class ArquivoResultadoDto
     public string? Resumo { get; init; }
     public int TotalDivergencias { get; init; }
     public List<DivergenciaUploadDto> Divergencias { get; init; } = new();
+    public ArquivoResultadoDto SemDetalhes() => new()
+    {
+        Arquivo = Arquivo, Situacao = Situacao, Motivo = Motivo, ComparacaoId = ComparacaoId,
+        ChaveAcesso = ChaveAcesso, NumeroNota = NumeroNota, LojaRazaoSocial = LojaRazaoSocial,
+        Resumo = Resumo, TotalDivergencias = TotalDivergencias
+    };
 }
 
 public class ResultadoUploadDto
@@ -47,5 +53,10 @@ public class ResultadoUploadDto
     public int Conformes { get; init; }
     public int ComDivergencias { get; init; }
     public int Recusados { get; init; }
+    public int Duplicados { get; init; }
+    public int JaAnalisadas { get; init; }
+    public int EventosRegistrados { get; init; }
+    public int Ignorados { get; init; }
+    public bool Resumido { get; init; }
     public List<ArquivoResultadoDto> Arquivos { get; init; } = new();
 }

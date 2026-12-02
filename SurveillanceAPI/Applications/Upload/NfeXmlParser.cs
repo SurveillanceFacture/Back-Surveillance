@@ -9,16 +9,21 @@ using SurveillanceAPI.Exceptions;
 
 namespace SurveillanceAPI.Applications.Upload;
 
+// Converte o XML de uma NF-e (modelo 55) ou NFC-e (65) no NotaFiscalDto usado pela conciliação.
+// O XML vem de terceiros: DTD proibido (sem XXE), tamanho limitado e nenhum texto do arquivo é executado.
 public static class NfeXmlParser
 {
     private const int LimiteCaracteres = 5_000_000;
 
+    public enum TipoDocumentoXml { Desconhecido, Nota, Evento }
+
     public static NotaFiscalDto Ler(string xml) =>
         Ler(new MemoryStream(Encoding.UTF8.GetBytes(xml)));
 
-    public static NotaFiscalDto Ler(Stream conteudo)
+    public static NotaFiscalDto Ler(Stream conteudo) => Converter(Carregar(conteudo));
+
+    public static XDocument Carregar(Stream conteudo)
     {
-        XDocument documento;
         try
         {
             var configuracao = new XmlReaderSettings
@@ -28,17 +33,33 @@ public static class NfeXmlParser
                 MaxCharactersInDocument = LimiteCaracteres
             };
             using var leitor = XmlReader.Create(conteudo, configuracao);
-            documento = XDocument.Load(leitor);
+            return XDocument.Load(leitor);
         }
         catch (XmlException)
         {
             throw new DomainException("O arquivo não é um XML válido.");
         }
-
-        return Converter(documento);
     }
 
-    private static NotaFiscalDto Converter(XDocument documento)
+    public static TipoDocumentoXml Classificar(XDocument documento)
+    {
+        var raiz = documento.Root;
+        if (raiz is null) return TipoDocumentoXml.Desconhecido;
+        if (Achar(raiz, "infNFe") is not null) return TipoDocumentoXml.Nota;
+        if (Achar(raiz, "infEvento") is not null) return TipoDocumentoXml.Evento;
+        return TipoDocumentoXml.Desconhecido;
+    }
+
+    // Chave lida só do atributo Id, sem validar nada: serve para contar cópias do mesmo XML no envio.
+    public static string ChaveDoDocumento(XDocument documento)
+    {
+        var inf = documento.Root is null ? null : Achar(documento.Root, "infNFe");
+        var id = ((string?)inf?.Attribute("Id") ?? string.Empty).Trim();
+        if (id.StartsWith("NFe", StringComparison.OrdinalIgnoreCase)) id = id[3..];
+        return ChaveDfe.Normalizar(id);
+    }
+
+    public static NotaFiscalDto Converter(XDocument documento)
     {
         var raiz = documento.Root ?? throw new DomainException("O arquivo XML está vazio.");
 
@@ -51,6 +72,7 @@ public static class NfeXmlParser
         }
 
         var chave = LerChave(inf);
+        var chaveInvalida = !ChaveDfe.DvConfere(chave);
         var statusProtocolo = ValidarProtocolo(raiz, chave);
 
         var ide = Filho(inf, "ide");
@@ -70,6 +92,7 @@ public static class NfeXmlParser
         if (cnpjEmitente.Length == 0) throw new DomainException("A nota não informa o CNPJ do emitente.");
 
         var cnpjDestinatario = Texto(destinatario, "CNPJ");
+        // NFC-e é venda ao consumidor: normalmente não tem destinatário, e a loja é o emitente.
         if (cnpjDestinatario.Length == 0 && !ehNfce)
             throw new DomainException("A nota não informa o CNPJ do destinatário.");
 
@@ -100,6 +123,7 @@ public static class NfeXmlParser
         return new NotaFiscalDto
         {
             ChaveAcesso = chave,
+            ChaveInvalida = chaveInvalida,
             Modelo = int.Parse(modelo, CultureInfo.InvariantCulture),
             NumeroNota = Inteiro(Texto(ide, "nNF"), "nNF"),
             Serie = Inteiro(Texto(ide, "serie"), "serie"),
@@ -114,6 +138,7 @@ public static class NfeXmlParser
         };
     }
 
+    // Só o formato recusa. Dígito verificador errado é aceito e marcado (ChaveInvalida): é achado de auditoria.
     private static string LerChave(XElement inf)
     {
         var id = ((string?)inf.Attribute("Id") ?? string.Empty).Trim();
@@ -122,15 +147,16 @@ public static class NfeXmlParser
         var chave = ChaveDfe.Normalizar(id);
         if (!ChaveDfe.Valida(chave))
             throw new DomainException("A chave de acesso do XML é inválida (formato).");
-        if (!ChaveDfe.DvConfere(chave))
-            throw new DomainException("A chave de acesso do XML é inválida (dígito verificador não confere).");
 
         return chave;
     }
 
+    // Cancelada ou denegada não é erro do arquivo: é justamente o que o auditor quer ver se estiver lançada no ERP.
+    // O parser aceita, marca a nota como NaoAutorizada e deixa a análise decidir. Qualquer outro status continua recusado.
     private static readonly HashSet<string> StatusAceitos =
         new(StringComparer.Ordinal) { "100", "150", "101", "110", "301", "302", "303" };
 
+    // Sem protocolo a nota é aceita (sem o envelope); devolve o cStat do protocolo, ou nulo se não houver.
     private static string? ValidarProtocolo(XElement raiz, string chave)
     {
         var protocolo = Achar(raiz, "infProt");
@@ -147,6 +173,7 @@ public static class NfeXmlParser
         return status;
     }
 
+    // As tags do XML real podem ter namespace; comparar só o nome local funciona com e sem ele.
     private static XElement? Filho(XElement? pai, string nome) =>
         pai?.Elements().FirstOrDefault(e => e.Name.LocalName == nome);
 
@@ -171,6 +198,7 @@ public static class NfeXmlParser
             ? valor
             : throw new DomainException($"Campo {campo} inválido: '{Limitar(texto)}'.");
 
+    // Texto vindo do arquivo que volta em mensagem de erro: curto e sem caracteres de controle.
     private static string Limitar(string texto)
     {
         var sb = new StringBuilder();

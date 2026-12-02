@@ -39,10 +39,29 @@ public class NotaFiscalDto
 
     [JsonIgnore]
     public string? StatusProtocolo { get; init; }
+    
+    [JsonIgnore]
+    public bool ChaveInvalida { get; init; }
 
     [JsonPropertyName("valor_total")]
     public decimal ValorTotal { get; init; } 
 
     [JsonPropertyName("itens")]
     public List<ItemNotaFiscalDto> Itens { get; init; } = new();
+    public NotaFiscalDto ComoCancelada() => new()
+    {
+        ChaveAcesso = ChaveAcesso,
+        NumeroNota = NumeroNota,
+        Serie = Serie,
+        DataEmissao = DataEmissao,
+        CnpjEmitente = CnpjEmitente,
+        NomeEmitente = NomeEmitente,
+        CnpjDestinatario = CnpjDestinatario,
+        Modelo = Modelo,
+        ChaveInvalida = ChaveInvalida,
+        NaoAutorizada = true,
+        StatusProtocolo = "101",
+        ValorTotal = ValorTotal,
+        Itens = Itens
+    };
 }

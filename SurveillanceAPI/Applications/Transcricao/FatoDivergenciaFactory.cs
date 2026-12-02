@@ -14,7 +14,10 @@ public static class FatoDivergenciaFactory
         [TiposFato.NotaNaoAutorizadaLancada] = ("autorização", "foi cancelada ou denegada e está lançada no ERP"),
         [TiposFato.ProdutoNaoCadastrado] = ("catálogo", "o EAN do item não consta no catálogo de produtos, então não foi possível conferi-lo no ERP"),
         [TiposFato.ProdutoErpNaoCadastrado] = ("catálogo", "o código do produto do lançamento não consta no catálogo de produtos, então não foi possível conferi-lo com a nota"),
-        [TiposFato.UnidadeSemFator] = ("unidade", "a unidade do item na nota não tem fator de conversão no catálogo, então quantidade e valor não puderam ser conferidos")
+        [TiposFato.UnidadeSemFator] = ("unidade", "a unidade do item na nota não tem fator de conversão no catálogo, então quantidade e valor não puderam ser conferidos"),
+        [TiposFato.LancamentoDuplicado] = ("lançamento", "foi lançada mais de uma vez no ERP"),
+        [TiposFato.UnidadeNaoConvertida] = ("unidade", "a quantidade foi lançada na unidade de compra, sem converter para a unidade de estoque"),
+        [TiposFato.ChaveInvalida] = ("chave de acesso", "a chave de acesso tem dígito verificador inválido, então o documento pode não ser autêntico"),
     };
 
     public static IReadOnlyList<FatoDivergencia> Criar(AnaliseDocumento analise)
@@ -44,7 +47,8 @@ public static class FatoDivergenciaFactory
 
         if (TiposDoUpload.TryGetValue(d.TipoDivergencia ?? string.Empty, out var doUpload))
         {
-            var semItem = d.TipoDivergencia is TiposFato.NotaSemLancamento or TiposFato.NotaNaoAutorizadaLancada;
+            var semItem = d.TipoDivergencia is TiposFato.NotaSemLancamento or TiposFato.NotaNaoAutorizadaLancada
+                or TiposFato.LancamentoDuplicado or TiposFato.ChaveInvalida;
             var erpApenas = d.TipoDivergencia == TiposFato.ProdutoErpNaoCadastrado;
 
             return new FatoDivergencia

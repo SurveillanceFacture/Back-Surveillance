@@ -14,17 +14,25 @@
     <configurations />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="754964cb-d9a6-4653-816f-f727731935b0" name="Changes" comment="refactor: Ajustando a entidade loja para dashboard">
-      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/UploadAnaliseTests.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Upload/ComposicaoAnalise.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Upload/ErpService.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Upload/TranscritorSomenteTemplate.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Applications/Upload/UploadAnaliseService.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Controllers/AnaliseController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Controllers/ErpController.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Domains/Entities/ErpMes.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Dto/UploadDto/UploadDto.cs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/ErpMesConfiguration.cs" afterDir="false" />
+    <list default="true" id="754964cb-d9a6-4653-816f-f727731935b0" name="Changes" comment="refactor: removendo comentarios">
+      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/EventoXmlParserTests.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/ExpansorZipTests.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/RegistroFiscalTests.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Service/ProcessadorFotoPerfil.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Upload/ClassificacaoDivergencia.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Upload/EventoXmlParser.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Upload/ExpansorZip.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Upload/ImpactoDivergencia.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Applications/Upload/RegistroFiscal.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Domains/Entities/EventoFiscalRegistro.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Domains/Entities/NotaFiscalItemRegistro.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Domains/Entities/NotaFiscalRegistro.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Domains/Entities/UsuarioFoto.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Domains/Enums/TipoNotaFiscalEnum.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/EventoFiscalRegistroConfiguration.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/NotaFiscalItemConfiguration.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/NotaFiscalRegistroConfiguration.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/UsuarioFotoConfiguration.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/NfeXmlParserTests.cs" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/NfeXmlParserTests.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/.msCoverageSourceRootsMapping_SurveillanceAPI.Test" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/.msCoverageSourceRootsMapping_SurveillanceAPI.Test" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/CoverletSourceRootsMapping_SurveillanceAPI.Test" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/bin/Debug/net10.0/CoverletSourceRootsMapping_SurveillanceAPI.Test" afterDir="false" />
@@ -54,17 +62,37 @@
       <change beforePath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/rider.project.restore.info" beforeDir="false" afterPath="$PROJECT_DIR$/../SurveillanceAPI.Test/obj/rider.project.restore.info" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.SurveillanceAPI/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Applications/Correcao/Modelos.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Correcao/Modelos.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Applications/Service/CorrecaoService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/CorrecaoService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/CatalogoService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/CatalogoService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Service/UsuarioService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/UsuarioService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Applications/Transcricao/FatoDivergencia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Transcricao/FatoDivergencia.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Applications/Transcricao/FatoDivergenciaFactory.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Transcricao/FatoDivergenciaFactory.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Applications/Transcricao/TranscricaoTemplate.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Transcricao/TranscricaoTemplate.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Upload/ComposicaoAnalise.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Upload/ComposicaoAnalise.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Applications/Upload/NfeXmlParser.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Upload/NfeXmlParser.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Applications/Upload/NormalizadorErp.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Upload/NormalizadorErp.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Applications/Upload/UploadAnaliseService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Upload/UploadAnaliseService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Controllers/AnaliseController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controllers/AnaliseController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Controllers/UsuarioController.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Controllers/UsuarioController.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domains/Entities/CatalogoProduto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/CatalogoProduto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domains/Entities/Divergencia.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/Divergencia.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Domains/Entities/Usuario.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Domains/Entities/Usuario.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dto/ApiUpload/XML/NotaFiscalDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/ApiUpload/XML/NotaFiscalDto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Dto/CatalogoDto/ResumoCatalogoDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/CatalogoDto/ResumoCatalogoDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/UploadDto/UploadDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/UploadDto/UploadDto.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Dto/UsuarioDto/LerUsuarioDto.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Dto/UsuarioDto/LerUsuarioDto.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/AppDbContext.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/AppDbContext.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/CatalogoProdutoConfiguration.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Configuration/CatalogoProdutoConfiguration.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Infrastructure/Persistence/Repository/UsuarioRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Infrastructure/Persistence/Repository/UsuarioRepository.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Interface/IUsuarioRepository.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Interface/IUsuarioRepository.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Migrations/AppDbContextModelSnapshot.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Migrations/AppDbContextModelSnapshot.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/Program.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Program.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Email/ApiEmailSender.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Email/ApiEmailSender.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Email/EmailOptions.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Email/EmailOptions.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Email/EmailServiceCollectionExtension.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Email/EmailServiceCollectionExtension.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Email/SmtpEmailSender.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Email/SmtpEmailSender.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Engine/ConciliacaoEngine.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Engine/ConciliacaoEngine.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/NcmRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Regras/NcmRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/QuantidadeRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Regras/QuantidadeRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Services/Regras/ValorUnitarioRegra.cs" beforeDir="false" afterPath="$PROJECT_DIR$/Applications/Service/Regras/ValorUnitarioRegra.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SurveillanceAPI.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/SurveillanceAPI.csproj" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -124,7 +152,7 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
-    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/85c9fc3a75f246558be8e13142598993f4a728/05/c2a85f4f/CancellationToken.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/a840692e98b74557bc005b38213a22c72dad0/1d/cf9c8484/Assert.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/AnalisadorDocumentoTests.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/DivergenciaStatusTest.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/../SurveillanceAPI.Test/ErpJsonPatcherTests.cs" root0="FORCE_HIGHLIGHTING" />
@@ -197,61 +225,61 @@
   <component name="MetaFilesCheckinStateConfiguration" checkMetaFiles="false" />
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.8197636705732618" />
-      <entry key="MS500" value="4.820916314297968" />
-      <entry key="S2" value="12.702944339588045" />
-      <entry key="S5" value="21.43296226478668" />
-      <entry key="S10" value="31.84523632699532" />
-      <entry key="S30" value="57.45663547885255" />
-      <entry key="S60" value="83.15524339128869" />
-      <entry key="M2" value="119.42337996565544" />
-      <entry key="M5" value="169.12371630194335" />
-      <entry key="M10" value="197.9852344985015" />
-      <entry key="M15" value="216.3827013370124" />
-      <entry key="M30" value="269.2087259350462" />
-      <entry key="H1" value="351.49354479091835" />
-      <entry key="H2" value="495.3991515811546" />
-      <entry key="H4" value="796.8483135504815" />
-      <entry key="D1" value="1824.8519068821" />
-      <entry key="W1" value="2222.830739942424" />
+      <entry key="MS100" value="4.6702399138780925E-7" />
+      <entry key="MS500" value="0.054237107506151745" />
+      <entry key="S2" value="0.589756365427828" />
+      <entry key="S5" value="1.3376040930382618" />
+      <entry key="S10" value="1.9412452420349977" />
+      <entry key="S30" value="2.576314327148773" />
+      <entry key="S60" value="2.7776109017507875" />
+      <entry key="M2" value="2.886155041716641" />
+      <entry key="M5" value="3.056456404998784" />
+      <entry key="M10" value="4.564549552309587" />
+      <entry key="M15" value="8.51804046644944" />
+      <entry key="M30" value="37.676647150321756" />
+      <entry key="H1" value="130.24911059511905" />
+      <entry key="H2" value="311.3319831634028" />
+      <entry key="H4" value="642.3955044774632" />
+      <entry key="D1" value="1817.6278613399234" />
+      <entry key="W1" value="2303.0052411560064" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="1.231398741429589E-274" />
-      <entry key="S2" value="3.3311920881294326E-69" />
-      <entry key="S5" value="4.064806445322822E-28" />
-      <entry key="S10" value="2.016136514555196E-14" />
-      <entry key="S30" value="2.721698277376286E-5" />
-      <entry key="S60" value="0.005216989819212198" />
-      <entry key="M2" value="0.07222874686548915" />
-      <entry key="M5" value="0.3509723183426683" />
-      <entry key="M10" value="0.6740466704675766" />
-      <entry key="M15" value="1.0567823641604237" />
-      <entry key="M30" value="2.5003206402493374" />
-      <entry key="H1" value="4.846206100263592" />
-      <entry key="H2" value="9.060806842324366" />
-      <entry key="H4" value="20.664560418957233" />
-      <entry key="D1" value="73.00650487293784" />
-      <entry key="W1" value="95.49901804250972" />
+      <entry key="MS100" value="1.000000000075225" />
+      <entry key="MS500" value="1.0094480736764662" />
+      <entry key="S2" value="1.3470140188460051" />
+      <entry key="S5" value="1.8897314436159105" />
+      <entry key="S10" value="2.3042774870259106" />
+      <entry key="S30" value="2.725348299072885" />
+      <entry key="S60" value="2.856381683544618" />
+      <entry key="M2" value="2.9265357782157855" />
+      <entry key="M5" value="2.9727093782767264" />
+      <entry key="M10" value="3.057646828496733" />
+      <entry key="M15" value="3.263895809028834" />
+      <entry key="M30" value="4.484674488722385" />
+      <entry key="H1" value="7.670869619527925" />
+      <entry key="H2" value="13.338237256825114" />
+      <entry key="H4" value="25.2065889356093" />
+      <entry key="D1" value="81.4528241352111" />
+      <entry key="W1" value="107.64738663629868" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.747131161234358" />
-      <entry key="MS500" value="4.784460791015755" />
-      <entry key="S2" value="12.681277186627907" />
-      <entry key="S5" value="21.418744324950833" />
-      <entry key="S10" value="31.83435553399634" />
-      <entry key="S30" value="57.44936603804756" />
-      <entry key="S60" value="83.15492267895914" />
-      <entry key="M2" value="119.49122781486518" />
-      <entry key="M5" value="169.471593204678" />
-      <entry key="M10" value="198.6570514307213" />
-      <entry key="M15" value="217.4373396577019" />
-      <entry key="M30" value="271.7064392046061" />
-      <entry key="H1" value="356.3370205475516" />
-      <entry key="H2" value="504.45706600290055" />
-      <entry key="H4" value="817.5089280010739" />
-      <entry key="D1" value="1897.8556635354257" />
-      <entry key="W1" value="2318.329232002991" />
+      <entry key="MS100" value="0.004245058763634519" />
+      <entry key="MS500" value="0.35423959405872013" />
+      <entry key="S2" value="1.4419647344509938" />
+      <entry key="S5" value="2.820433119509963" />
+      <entry key="S10" value="3.9517116648347104" />
+      <entry key="S30" value="5.171265648579311" />
+      <entry key="S60" value="5.563599153804642" />
+      <entry key="M2" value="5.776091094217178" />
+      <entry key="M5" value="6.014073341655323" />
+      <entry key="M10" value="7.6138874169211475" />
+      <entry key="M15" value="11.775421688933232" />
+      <entry key="M30" value="42.15580585514512" />
+      <entry key="H1" value="137.9146861494645" />
+      <entry key="H2" value="324.66542747433294" />
+      <entry key="H4" value="667.5972375104163" />
+      <entry key="D1" value="1899.0776762558476" />
+      <entry key="W1" value="2410.6520447901476" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">

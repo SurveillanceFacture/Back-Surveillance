@@ -18,4 +18,8 @@ public interface IUsuarioRepository
     void Adicionar(Usuario usuario);
 
     Task SalvarAsync(CancellationToken ct);
+    
+    Task<UsuarioFoto?> ObterFotoAsync(Guid usuarioId, CancellationToken ct);
+    void AdicionarFoto(UsuarioFoto foto);
+    void RemoverFoto(UsuarioFoto foto);
 }
