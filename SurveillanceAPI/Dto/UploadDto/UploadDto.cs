@@ -22,6 +22,10 @@ public class DivergenciaUploadDto
     public string Gravidade { get; init; } = string.Empty;
     public string Transcricao { get; init; } = string.Empty;
     public string? MotivoSemCorrecao { get; init; }
+    public string Tipo { get; init; } = string.Empty;
+    public decimal? ImpactoFinanceiro { get; init; }
+    public decimal? ImpactoUnidades { get; init; }
+    public string PorQueImporta { get; init; } = string.Empty;
 }
 
 public class ArquivoResultadoDto

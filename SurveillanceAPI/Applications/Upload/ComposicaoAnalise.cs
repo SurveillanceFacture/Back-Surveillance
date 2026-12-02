@@ -46,6 +46,13 @@ public static class ComposicaoAnalise
     }
     else
     {
+        // Na perspectiva da loja: modelo 55 é compra/ENTRADA; modelo 65 é venda/SAIDA.
+        var tipoEsperado = nota.Modelo == 55 ? "ENTRADA" : "SAIDA";
+        var tiposEncontrados = lancamentos.Select(m => (m.Tipo ?? string.Empty).Trim().ToUpperInvariant())
+            .Distinct(StringComparer.Ordinal).ToList();
+        if (lancamentos.Any(m => !string.Equals(m.Tipo, tipoEsperado, StringComparison.OrdinalIgnoreCase)))
+            extras.Add(MovimentacaoIncompativel(nota, tipoEsperado, tiposEncontrados));
+
         var repetidos = lancamentos.Skip(1).ToList();
         if (repetidos.Count > 0) extras.Add(LancamentoDuplicado(nota, repetidos));
 
@@ -65,6 +72,68 @@ public static class ComposicaoAnalise
     return extras.Count == 0
         ? principal
         : new AnaliseDocumento(principal.Divergencias.Concat(extras).ToList(), principal.Planos);
+}
+
+// Transforma as pendências do normalizador em achados de cadastro (catálogo e unidade) e tira da análise
+// a quantidade e o valor unitário dos itens que não puderam ir para a unidade de estoque: comparar CX com UN
+// só produziria divergências falsas. O que o catálogo não explica continua sendo conferido normalmente.
+private static AnaliseDocumento Ajustar(
+    AnaliseDocumento analise, IReadOnlyList<PendenciaNormalizacao> pendencias)
+{
+    if (pendencias.Count == 0) return analise;
+
+    var semConversao = pendencias
+        .Where(p => p.Tipo is TiposPendencia.ProdutoNaoCadastrado or TiposPendencia.UnidadeSemFator)
+        .Select(p => p.NumeroItem)
+        .ToHashSet();
+
+    var mantidas = analise.Divergencias
+        .Where(a => !(a.Divergencia.NumeroItem is { } n
+                      && semConversao.Contains(n)
+                      && (a.Divergencia.CampoComparado is "Quantidade" or "ValorUnitario")))
+        .ToList();
+
+    mantidas.AddRange(pendencias
+        .Distinct()
+        .Select(AchadoDePendencia)
+        .OfType<DivergenciaAnalisada>());
+
+    var planos = analise.Planos
+        .Where(pl => mantidas.Any(a => a.Alteracao is not null && a.Alvo == pl.Alvo))
+        .ToList();
+
+    return new AnaliseDocumento(mantidas, planos);
+}
+
+private static DivergenciaAnalisada? AchadoDePendencia(PendenciaNormalizacao p)
+{
+    var ean = string.IsNullOrWhiteSpace(p.Ean) ? null : p.Ean;
+
+    return p.Tipo switch
+    {
+        TiposPendencia.ProdutoNaoCadastrado => Nova(
+            TiposFato.ProdutoNaoCadastrado, "Catalogo", nameof(GravidadeDivergencia.Media),
+            p.NumeroItem, null, ean, null, null,
+            $"O EAN do item {p.NumeroItem} não consta no catálogo de produtos.",
+            "Cadastrar o produto no catálogo da loja e enviar a nota novamente.",
+            MotivosSemCorrecao.CatalogoDesatualizado),
+
+        TiposPendencia.UnidadeSemFator => Nova(
+            TiposFato.UnidadeSemFator, "Unidade", nameof(GravidadeDivergencia.Media),
+            p.NumeroItem, null, ean, p.Unidade, null,
+            $"A unidade {p.Unidade} do item {p.NumeroItem} não tem fator de conversão no catálogo.",
+            "Cadastrar o fator de conversão no catálogo e enviar a nota novamente.",
+            MotivosSemCorrecao.UnidadeSemFator),
+
+        TiposPendencia.ProdutoErpNaoCadastrado => Nova(
+            TiposFato.ProdutoErpNaoCadastrado, "Catalogo", nameof(GravidadeDivergencia.Media),
+            null, p.CodigoProduto, null, null, null,
+            $"O código {p.CodigoProduto} do lançamento do ERP não consta no catálogo de produtos.",
+            "Cadastrar o produto no catálogo da loja e enviar a nota novamente.",
+            MotivosSemCorrecao.CatalogoDesatualizado),
+
+        _ => null
+    };
 }
 
 private static MovimentacaoErpDto SemLancamentos(
@@ -164,4 +233,47 @@ private static DivergenciaAnalisada LancamentoDuplicado(
             ImpactoUnidades = itens.Sum(i => i.Quantidade)
         };
 }
+
+private static AnaliseDocumento Unica(DivergenciaAnalisada divergencia) =>
+    new(new[] { divergencia }, Array.Empty<PlanoItem>());
+
+private static DivergenciaAnalisada NotaSemLancamento(NotaFiscalDto nota) =>
+    Nova(TiposFato.NotaSemLancamento, "Lancamento", nameof(GravidadeDivergencia.Alta),
+        null, null, null, "Nota fiscal autorizada", "Lançamento ausente",
+        $"A nota {nota.NumeroNota} não possui lançamento correspondente no ERP.",
+        "Registrar a operação no ERP após conferência documental.", MotivosSemCorrecao.NotaSemLancamento);
+
+private static DivergenciaAnalisada NotaNaoAutorizadaLancada(NotaFiscalDto nota) =>
+    Nova(TiposFato.NotaNaoAutorizadaLancada, "Autorizacao", nameof(GravidadeDivergencia.Critica),
+        null, null, null, nota.StatusProtocolo ?? "Não autorizada", "Lançamento encontrado",
+        $"A nota {nota.NumeroNota} foi cancelada ou denegada, mas existe no ERP.",
+        "Conferir e estornar o lançamento no ERP.", MotivosSemCorrecao.NotaNaoAutorizadaLancada);
+
+private static DivergenciaAnalisada MovimentacaoIncompativel(
+    NotaFiscalDto nota, string esperado, IReadOnlyCollection<string> encontrados) =>
+    Nova(TiposFato.MovimentacaoIncompativel, "TipoMovimentacao", nameof(GravidadeDivergencia.Alta),
+        null, null, null, esperado, string.Join(", ", encontrados),
+        $"A nota {nota.NumeroNota} representa {esperado}, mas o ERP registrou: {string.Join(", ", encontrados)}.",
+        "Conferir a natureza do lançamento no ERP e corrigir a direção da movimentação.",
+        "A direção da movimentação do ERP não corresponde à operação fiscal")
+        with { ImpactoFinanceiro = ImpactoDivergencia.Arredondar(nota.ValorTotal) };
+
+private static DivergenciaAnalisada Nova(
+    string tipo, string campo, string gravidade, int? numeroItem, string? codigoProduto,
+    string? ean, string? valorXml, string? valorErp, string descricao, string acao, string? motivo) =>
+    new(new DivergenciasDto
+    {
+        TipoDivergencia = tipo,
+        CampoComparado = campo,
+        Gravidade = gravidade,
+        NumeroItem = numeroItem,
+        CodigoProduto = codigoProduto,
+        Ean = ean,
+        ValorXML = valorXml,
+        ValorERP = valorErp,
+        Descricao = descricao,
+        AcaoRecomendada = acao,
+        DataDeteccao = DateTimeOffset.UtcNow
+    }, null, null, motivo);
+
 }

@@ -55,12 +55,11 @@ public class UploadAnaliseService
 
     private sealed class Contexto
     {
-        public required IReadOnlyCollection<ProdutoCatalogo> Produtos { get; init; }
-        public required IReadOnlyDictionary<string, ProdutoCatalogo> ProdutosPorEan { get; init; }
         public required Dictionary<string, Loja> Lojas { get; init; }
         public required HashSet<string> Cancelamentos { get; init; }
         public required Dictionary<string, int> Copias { get; init; }
         public Dictionary<Guid, MovimentacaoErpDto?> Erps { get; } = new();
+        public Dictionary<Guid, IReadOnlyCollection<ProdutoCatalogo>> Catalogos { get; } = new();
         public HashSet<string> Vistas { get; } = new(StringComparer.Ordinal);
     }
 
@@ -72,10 +71,6 @@ public class UploadAnaliseService
 
         if (enviados.Count > MaximoArquivos)
             throw new DomainException($"Envie no máximo {MaximoArquivos} arquivos por vez.");
-
-        var produtos = await _catalogo.ObterProdutosAsync(auditorId, ct);
-        if (produtos.Count == 0)
-            throw new DomainException("Envie o catálogo de produtos antes de analisar notas.");
 
         var resultados = new List<ArquivoResultadoDto>();
 
@@ -174,8 +169,6 @@ public class UploadAnaliseService
         // 3) Segunda passada: notas, já sabendo quais foram canceladas por evento (deste envio ou de antes).
         var contexto = new Contexto
         {
-            Produtos = produtos,
-            ProdutosPorEan = RegistroFiscal.PorEan(produtos),
             Lojas = lojas,
             Copias = copias,
             Cancelamentos = (await _db.EventosFiscais
@@ -295,6 +288,15 @@ public class UploadAnaliseService
             throw new DomainException(
                 $"Não há arquivo do ERP guardado para a loja {loja.RazaoSocial}. Envie o ERP do mês primeiro.");
 
+        if (!ctx.Catalogos.TryGetValue(loja.LojaId, out var produtos))
+        {
+            produtos = await _catalogo.ObterProdutosAsync(auditorId, loja.LojaId, ct);
+            ctx.Catalogos[loja.LojaId] = produtos;
+        }
+        if (produtos.Count == 0)
+            throw new DomainException($"A loja {loja.RazaoSocial} ainda não tem catálogo. Envie o catálogo desta loja.");
+        var produtosPorEan = RegistroFiscal.PorEan(produtos);
+
         // Análise anterior desta nota: só dá para trocar se ninguém começou a tratá-la.
         var anteriores = await _db.Comparacoes
             .Include(c => c.Divergencias)
@@ -329,7 +331,7 @@ public class UploadAnaliseService
         var cancelada = !nota.NaoAutorizada && ctx.Cancelamentos.Contains(chave);
         if (cancelada) nota = nota.ComoCancelada();
 
-        var analise = ComposicaoAnalise.Compor(nota, erp, ctx.Produtos, _analisador);
+        var analise = ComposicaoAnalise.Compor(nota, erp, produtos, _analisador);
         var transcricao = await _transcritor.TranscreverAsync(analise, ct);
         var hash = CorrecaoService.HashNota(nota);
 
@@ -347,10 +349,17 @@ public class UploadAnaliseService
             var itemNota = nota.Itens.FirstOrDefault(x => x.NumeroItem == d.NumeroItem);
             var gravidade = GravidadeParser.Converter(d.Gravidade);
 
+            var tipo = ClassificacaoDivergencia.Tipo(d);
+            var porQueImporta = ClassificacaoDivergencia.PorQueImporta(tipo);
+
             comparacao.AdicionarDivergencia(
                 d.NumeroItem ?? 0, d.CodigoProduto, d.Ean, d.CampoComparado,
                 d.ValorXML, d.ValorERP, gravidade, itemNota?.CFOP,
-                transcricao.Itens[i].Texto, transcricao.Itens[i].PorIa, a.MotivoSemCorrecao);
+                transcricao.Itens[i].Texto, transcricao.Itens[i].PorIa, a.MotivoSemCorrecao,
+                tipo: tipo,
+                impactoFinanceiro: a.ImpactoFinanceiro,
+                impactoUnidades: a.ImpactoUnidades,
+                porQueImporta: porQueImporta);
 
             divergencias.Add(new DivergenciaUploadDto
             {
@@ -359,7 +368,11 @@ public class UploadAnaliseService
                 Campo = d.CampoComparado,
                 Gravidade = gravidade.ToString(),
                 Transcricao = transcricao.Itens[i].Texto,
-                MotivoSemCorrecao = a.MotivoSemCorrecao
+                MotivoSemCorrecao = a.MotivoSemCorrecao,
+                Tipo = tipo,
+                ImpactoFinanceiro = a.ImpactoFinanceiro,
+                ImpactoUnidades = a.ImpactoUnidades,
+                PorQueImporta = porQueImporta
             });
         }
 
@@ -375,7 +388,7 @@ public class UploadAnaliseService
         // Fato fiscal: atualiza no lugar se a nota já existia (evita colidir com o índice único).
         var novo = RegistroFiscal.Montar(
             nota, loja.LojaId, auditorId, hash, ctx.Copias.GetValueOrDefault(chave, 1),
-            ctx.ProdutosPorEan, DateTime.UtcNow);
+            produtosPorEan, DateTime.UtcNow);
 
         var existente = await _db.NotasFiscaisRegistradas
             .Include(r => r.Itens)

@@ -126,6 +126,16 @@ public class ErpService
         if (erp.Movimentacoes.Any(m => m is null))
             throw new DomainException("O arquivo do ERP tem movimentação vazia.");
 
+        var tiposInvalidos = erp.Movimentacoes
+            .Where(m => !string.Equals(m.Tipo, "ENTRADA", StringComparison.OrdinalIgnoreCase)
+                        && !string.Equals(m.Tipo, "SAIDA", StringComparison.OrdinalIgnoreCase))
+            .Select(m => m.Tipo).Distinct(StringComparer.OrdinalIgnoreCase).Take(3).ToList();
+        if (tiposInvalidos.Count > 0)
+            throw new DomainException($"Tipo de movimentação não reconhecido ({string.Join(", ", tiposInvalidos)}). Use ENTRADA ou SAIDA.");
+
+        if (erp.Movimentacoes.Any(m => m.Itens is null))
+            throw new DomainException("O ERP contém movimentação sem a lista itens.");
+
         return new ErpLido(erp, Encoding.UTF8.GetString(bytes));
     }
 

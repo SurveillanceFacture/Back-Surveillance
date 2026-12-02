@@ -45,6 +45,21 @@ public static class FatoDivergenciaFactory
         var gravidade = NormalizarGravidade(d.Gravidade);
         var proposta = a.Alteracao is not null;
 
+        if (d.TipoDivergencia == TiposFato.MovimentacaoIncompativel)
+        {
+            return new FatoDivergencia
+            {
+                Ref = referencia,
+                Tipo = TiposFato.MovimentacaoIncompativel,
+                Campo = "tipo de movimentação",
+                Gravidade = gravidade,
+                ValorXml = Sanitizar(d.ValorXML, 20),
+                ValorErp = Sanitizar(d.ValorERP, 40),
+                Sentido = Sanitizar(d.Descricao, 180),
+                SemCorrecao = a.MotivoSemCorrecao
+            };
+        }
+
         if (TiposDoUpload.TryGetValue(d.TipoDivergencia ?? string.Empty, out var doUpload))
         {
             var semItem = d.TipoDivergencia is TiposFato.NotaSemLancamento or TiposFato.NotaNaoAutorizadaLancada

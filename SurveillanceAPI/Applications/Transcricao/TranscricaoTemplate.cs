@@ -37,6 +37,10 @@ public static class TranscricaoTemplate
         {
             descricao = $"{origem}: consta na nota fiscal, mas não foi lançado no ERP.";
         }
+        else if (f.Tipo == TiposFato.MovimentacaoIncompativel)
+        {
+            descricao = $"Direção da operação incompatível: a nota indica {f.ValorXml ?? "(não informado)"}, mas o ERP registrou {f.ValorErp ?? "(não informado)"}.";
+        }
         else
         {
             var diferenca = string.IsNullOrWhiteSpace(f.Diferenca) ? "" : $" (diferença de {f.Diferenca})";

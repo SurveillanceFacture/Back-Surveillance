@@ -36,9 +36,7 @@ public class Divergencia
     private Divergencia() { }
 
     internal Divergencia(string campo, string? valorXml,
-                          GravidadeDivergencia gravidade,string? motivoSemCorrecao = null,
-                          string? tipo = null, decimal? impactoFinanceiro = null, decimal? impactoUnidades = null,
-                          string? porQueImporta = null)
+                          GravidadeDivergencia gravidade)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(campo);
         
@@ -49,10 +47,7 @@ public class Divergencia
             throw new DomainException("Gravidade inválida.");
 
         
-        Tipo = tipo is { Length: > 60 } ? tipo[..60] : tipo;
-        ImpactoFinanceiro = impactoFinanceiro;
-        ImpactoUnidades = impactoUnidades;
-        PorQueImporta = porQueImporta is { Length: > 300 } ? porQueImporta[..300] : porQueImporta;      
+       
         CampoComparado = campo.Trim();
         ValorXml = Truncar(valorXml);
         Gravidade = gravidade;
@@ -65,7 +60,9 @@ public class Divergencia
                          string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
                          string? cfop = null,
                          string? transcricao = null, bool transcricaoGeradaPorIa = false,
-                         string? motivoSemCorrecao = null)
+                         string? motivoSemCorrecao = null,
+                         string? tipo = null, decimal? impactoFinanceiro = null, decimal? impactoUnidades = null,
+                         string? porQueImporta = null)
         : this(campo, valorXml, gravidade)
     {
         Cfop = string.IsNullOrWhiteSpace(cfop) ? null : cfop.Trim();
@@ -76,6 +73,10 @@ public class Divergencia
         CodigoProduto = codigoProduto?.Trim();
         Ean = ean?.Trim();
         ValorJson = Truncar(valorErp);
+        Tipo = tipo is { Length: > 60 } ? tipo[..60] : tipo;
+        ImpactoFinanceiro = impactoFinanceiro;
+        ImpactoUnidades = impactoUnidades;
+        PorQueImporta = porQueImporta is { Length: > 300 } ? porQueImporta[..300] : porQueImporta;
     }
 
     public void IniciarAnalise(Guid usuarioId)

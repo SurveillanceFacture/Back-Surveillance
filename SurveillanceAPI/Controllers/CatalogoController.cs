@@ -10,40 +10,32 @@ using SurveillanceAPI.Exceptions;
 namespace SurveillanceAPI.Controllers;
 
 [ApiController]
-[Route("api/catalogo")]
+[Route("api/lojas/{lojaId:guid}/catalogo")]
 [Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
 public class CatalogoController : ControllerBase
 {
     private readonly CatalogoService _service;
-
     public CatalogoController(CatalogoService service) => _service = service;
 
-    private Guid UsuarioLogadoId =>
-        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
-            ? id
-            : throw new DomainException("Credenciais Invalidas");
+    private Guid UsuarioLogadoId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+        ? id : throw new DomainException("Credenciais inválidas.");
 
-    /// <summary>Envia o produtos.json. Substitui por inteiro o catálogo anterior do auditor.</summary>
+    /// <summary>Substitui integralmente o catálogo somente da loja indicada.</summary>
     [HttpPut]
     [EnableRateLimiting("conciliacao")]
     [RequestSizeLimit(6_000_000)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(ResumoCatalogoDto), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ResumoCatalogoDto>> Substituir(IFormFile arquivo, CancellationToken ct)
+    public async Task<ActionResult<ResumoCatalogoDto>> Substituir(Guid lojaId, IFormFile arquivo, CancellationToken ct)
     {
-        if (arquivo is null || arquivo.Length == 0)
-            throw new DomainException("Envie o arquivo do catálogo.");
-
-        if (arquivo.Length > CatalogoService.TamanhoMaximoBytes)
-            throw new DomainException("O arquivo do catálogo excede 5 MB.");
-
+        if (arquivo is null || arquivo.Length == 0) throw new DomainException("Envie o arquivo do catálogo.");
+        if (arquivo.Length > CatalogoService.TamanhoMaximoBytes) throw new DomainException("O arquivo do catálogo excede 5 MB.");
         await using var stream = arquivo.OpenReadStream();
-        return Ok(await _service.SubstituirAsync(UsuarioLogadoId, stream, ct));
+        return Ok(await _service.SubstituirAsync(UsuarioLogadoId, lojaId, stream, ct));
     }
 
     [HttpGet]
     [ProducesResponseType(typeof(ResumoCatalogoDto), StatusCodes.Status200OK)]
-    public async Task<ActionResult<ResumoCatalogoDto>> Obter(CancellationToken ct) =>
-        Ok(await _service.ObterResumoAsync(UsuarioLogadoId, ct));
+    public async Task<ActionResult<ResumoCatalogoDto>> Obter(Guid lojaId, CancellationToken ct) =>
+        Ok(await _service.ObterResumoAsync(UsuarioLogadoId, lojaId, ct));
 }

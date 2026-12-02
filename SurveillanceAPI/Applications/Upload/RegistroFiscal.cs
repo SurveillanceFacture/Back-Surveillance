@@ -20,7 +20,8 @@ public static class RegistroFiscal
         catalogo
             .Where(p => p.Ean.Length > 0)
             .GroupBy(p => p.Ean, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+            .Where(g => g.Count() == 1)
+            .ToDictionary(g => g.Key, g => g.Single(), StringComparer.Ordinal);
 
     // Quantidade em UN: unidade da nota igual à de estoque vale como está; igual à de compra multiplica pelo fator.
     public static (decimal? Quantidade, string? Codigo) QuantidadeEstoque(

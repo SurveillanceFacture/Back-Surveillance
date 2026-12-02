@@ -116,7 +116,8 @@ public static class NormalizadorErp
             DataLancamento = lancamento.DataLancamento,
             Documento = lancamento.Documento,
             ParceiroCnpj = lancamento.ParceiroCnpj,
-            Itens = lancamento.Itens.Select(i => EnriquecerItem(i, porCodigo, coletor)).ToList()
+            Itens = lancamento.Itens.Select(i => EnriquecerItem(i, porCodigo, coletor)).ToList(),
+            ValorTotal = lancamento.ValorTotal
         };
 
     private static ItemMovimentacaoErpDto EnriquecerItem(

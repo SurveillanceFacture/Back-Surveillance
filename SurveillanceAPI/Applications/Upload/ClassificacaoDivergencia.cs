@@ -37,6 +37,8 @@ public static class ClassificacaoDivergencia
             "Nota sem lançamento: compra sem entrada no estoque ou venda sem receita contabilizada, com risco fiscal.",
         TiposFato.NotaNaoAutorizadaLancada =>
             "Nota cancelada ou denegada lançada no ERP: entrada ou receita que não existe e crédito de imposto indevido.",
+        TiposFato.MovimentacaoIncompativel =>
+            "O ERP registrou a nota com direção oposta à operação fiscal, podendo inverter o efeito sobre o estoque e o resultado.",
         TiposFato.LancamentoDuplicado =>
             "Lançamento duplicado dobra estoque, custo ou receita da mesma nota.",
         TiposFato.UnidadeNaoConvertida =>

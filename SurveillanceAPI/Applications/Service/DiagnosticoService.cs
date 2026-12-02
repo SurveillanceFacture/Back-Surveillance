@@ -88,6 +88,10 @@ public class DiagnosticoService
             ValorErp = d.ValorJson,
             Transcricao = d.Transcricao,
             TranscricaoGeradaPorIa = d.TranscricaoGeradaPorIa,
+            Tipo = d.Tipo,
+            ImpactoFinanceiro = d.ImpactoFinanceiro,
+            ImpactoUnidades = d.ImpactoUnidades,
+            PorQueImporta = d.PorQueImporta,
             Correcao = MontarCorrecao(d, par.Proposta, par.Alteracoes, agora)
         };
     }

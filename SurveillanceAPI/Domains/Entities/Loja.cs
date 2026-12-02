@@ -16,8 +16,8 @@ namespace SurveillanceAPI.Domains
         public string? Uf { get; private set; }
         public int? MetaMensalNotas { get; private set; }
 
-        // Código da loja no ERP (ex.: "L01"). Serve para conferir se o arquivo do ERP enviado é da loja certa.
-        // Não precisa ser único: a loja é identificada pelo CNPJ da nota.
+        // Código da loja no ERP (ex.: "L01"). Os JSONs de estoque e ERP usam este código;
+        // por isso ele precisa ser único dentro das lojas do mesmo auditor. XMLs são vinculados por CNPJ.
         public string? CodigoErp { get; private set; }
         
         public Guid AuditorUsuarioId { get; private set; }

@@ -10,7 +10,9 @@ public sealed record DivergenciaAnalisada(
     DivergenciasDto Divergencia,
     ErpLocalizador? Alvo,
     AlteracaoErp? Alteracao,
-    string? MotivoSemCorrecao);
+    string? MotivoSemCorrecao,
+    decimal? ImpactoFinanceiro = null,
+    decimal? ImpactoUnidades = null);
 
 public sealed record PlanoItem(
     ErpLocalizador Alvo,

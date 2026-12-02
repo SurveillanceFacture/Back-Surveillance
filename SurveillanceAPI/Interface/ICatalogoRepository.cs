@@ -4,7 +4,6 @@ namespace SurveillanceAPI.Interface;
 
 public interface ICatalogoRepository
 {
-    Task SubstituirAsync(Guid auditorId, IReadOnlyList<CatalogoProduto> produtos, CancellationToken ct);
-
-    Task<IReadOnlyList<CatalogoProduto>> ListarAsync(Guid auditorId, CancellationToken ct);
+    Task SubstituirAsync(Guid lojaId, IReadOnlyList<CatalogoProduto> produtos, CancellationToken ct);
+    Task<IReadOnlyList<CatalogoProduto>> ListarAsync(Guid lojaId, CancellationToken ct);
 }

@@ -74,10 +74,13 @@ public class Comparacao
     public void AdicionarDivergencia(int numeroItem, string? codigoProduto, string? ean, string campo,
         string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
         string? cfop = null, string? transcricao = null, bool transcricaoGeradaPorIa = false,
-        string? motivoSemCorrecao = null)
+        string? motivoSemCorrecao = null,
+        string? tipo = null, decimal? impactoFinanceiro = null, decimal? impactoUnidades = null,
+        string? porQueImporta = null)
     {
         _divergencias.Add(new Divergencia(numeroItem, codigoProduto, ean, campo, valorXml, valorErp, gravidade,
-            cfop, transcricao, transcricaoGeradaPorIa, motivoSemCorrecao));
+            cfop, transcricao, transcricaoGeradaPorIa, motivoSemCorrecao,
+            tipo, impactoFinanceiro, impactoUnidades, porQueImporta));
         Status = StatusComparacao.ComDivergencias;
     }
     

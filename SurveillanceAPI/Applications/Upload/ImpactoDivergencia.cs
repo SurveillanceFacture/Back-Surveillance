@@ -51,7 +51,9 @@ public static class ImpactoDivergencia
             var itemErp = ItemDoErp(lancamento, d.Ean, d.CodigoProduto);
             return itemErp is null ? null : Arredondar(itemErp.ValorTotal);
         }
-
+        
+        if (d.CampoComparado == "NCM")
+            return item is null ? null : Arredondar(item.ValorTotal);
         var xml = Ler(d.ValorXML);
         var erp = Ler(d.ValorERP);
         if (xml is null || erp is null || item is null) return null;

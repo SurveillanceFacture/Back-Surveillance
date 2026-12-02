@@ -16,6 +16,7 @@ public static class TiposFato
     public const string ProdutoNaoCadastrado = "ProdutoNaoCadastrado";
     public const string ProdutoErpNaoCadastrado = "ProdutoErpNaoCadastrado";
     public const string UnidadeSemFator = "UnidadeSemFator";
+    public const string MovimentacaoIncompativel = "MovimentacaoIncompativel";
 }
 
 

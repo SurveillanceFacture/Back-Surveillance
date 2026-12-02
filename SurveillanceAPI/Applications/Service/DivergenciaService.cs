@@ -85,7 +85,11 @@ public class DivergenciaService
                 NomeEmitente = d.Comparacao.NomeEmitente,
                 ChaveAcesso = d.Comparacao.ChaveDocumento,
                 Cfop = d.Cfop,
-                DataDeteccao = d.DataDeteccao
+                DataDeteccao = d.DataDeteccao,
+                Tipo = d.Tipo,
+                ImpactoFinanceiro = d.ImpactoFinanceiro,
+                ImpactoUnidades = d.ImpactoUnidades,
+                PorQueImporta = d.PorQueImporta
             })
             .ToListAsync(ct);
 
@@ -123,6 +127,10 @@ public class DivergenciaService
                 ChaveAcesso = d.Comparacao.ChaveDocumento,
                 Cfop = d.Cfop,
                 DataDeteccao = d.DataDeteccao,
+                Tipo = d.Tipo,
+                ImpactoFinanceiro = d.ImpactoFinanceiro,
+                ImpactoUnidades = d.ImpactoUnidades,
+                PorQueImporta = d.PorQueImporta,
                 ValorXml = d.ValorXml,
                 ValorErp = d.ValorJson,
                 Transcricao = d.Transcricao,

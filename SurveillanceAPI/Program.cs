@@ -138,6 +138,7 @@ builder.Services.AddHttpClient<IGroqChatClient, GroqChatClient>((sp, client) =>
 
 builder.Services.AddScoped<ITranscritorDivergencias, TranscritorDivergencias>();
 builder.Services.AddScoped<ErpService>();
+builder.Services.AddScoped<EstoqueInicialService>();
 builder.Services.AddScoped<UploadAnaliseService>();
 builder.Services.AddScoped<TranscritorSomenteTemplate>();
 builder.Services.AddScoped<AnalisadorDocumento>();

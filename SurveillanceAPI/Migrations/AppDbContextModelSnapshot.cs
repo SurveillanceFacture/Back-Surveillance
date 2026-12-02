@@ -30,8 +30,10 @@ namespace SurveillanceAPI.Migrations
                     b.Property<DateTime>("AtualizadoEm")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("AuditorUsuarioId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Codigo")
                         .IsRequired()
@@ -56,10 +58,17 @@ namespace SurveillanceAPI.Migrations
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
 
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("Ncm")
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
+
+                    b.Property<decimal>("PrecoVenda")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
 
                     b.Property<string>("UnidadeCompra")
                         .IsRequired()
@@ -73,10 +82,10 @@ namespace SurveillanceAPI.Migrations
 
                     b.HasKey("CatalogoProdutoId");
 
-                    b.HasIndex("AuditorUsuarioId", "Codigo")
+                    b.HasIndex("LojaId", "Codigo")
                         .IsUnique();
 
-                    b.HasIndex("AuditorUsuarioId", "Ean");
+                    b.HasIndex("LojaId", "Ean");
 
                     b.ToTable("CatalogoProduto", (string)null);
                 });
@@ -279,6 +288,14 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<decimal?>("ImpactoFinanceiro")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ImpactoUnidades")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<string>("MotivoSemCorrecao")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -290,6 +307,10 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("PorQueImporta")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<Guid?>("ResolvidoPorUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
@@ -297,6 +318,10 @@ namespace SurveillanceAPI.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Tipo")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Transcricao")
                         .HasMaxLength(4000)
@@ -318,6 +343,8 @@ namespace SurveillanceAPI.Migrations
                     b.HasIndex("ResolvidoPorUsuarioId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("Tipo");
 
                     b.HasIndex("ComparacaoId", "CampoComparado");
 
@@ -363,6 +390,71 @@ namespace SurveillanceAPI.Migrations
                         .IsUnique();
 
                     b.ToTable("ErpMes", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.Property<Guid>("EstoqueInicialId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("DataReferencia")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EnviadoPorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalItens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Unidade")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.HasKey("EstoqueInicialId");
+
+                    b.HasIndex("EnviadoPorUsuarioId");
+
+                    b.HasIndex("LojaId", "DataReferencia")
+                        .IsUnique();
+
+                    b.ToTable("EstoqueInicial", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicialItem", b =>
+                {
+                    b.Property<Guid>("EstoqueInicialItemId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CodigoProduto")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("EstoqueInicialId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("EstoqueInicialItemId");
+
+                    b.HasIndex("EstoqueInicialId", "CodigoProduto")
+                        .IsUnique();
+
+                    b.ToTable("EstoqueInicialItem", (string)null);
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.EventoFiscalRegistro", b =>
@@ -716,6 +808,9 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("nvarchar(254)");
 
+                    b.Property<DateTime?>("FotoAtualizadaEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("HashSenha")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -761,11 +856,38 @@ namespace SurveillanceAPI.Migrations
                     b.ToTable("Usuario", (string)null);
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.UsuarioFoto", b =>
+                {
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("UsuarioFoto", (string)null);
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.CatalogoProduto", b =>
                 {
-                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
                         .WithMany()
-                        .HasForeignKey("AuditorUsuarioId")
+                        .HasForeignKey("LojaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -847,6 +969,30 @@ namespace SurveillanceAPI.Migrations
                         .WithMany()
                         .HasForeignKey("LojaId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("EnviadoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicialItem", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.EstoqueInicial", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("EstoqueInicialId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
@@ -940,6 +1086,15 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("TipoUsuario");
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.UsuarioFoto", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithOne()
+                        .HasForeignKey("SurveillanceAPI.Domains.UsuarioFoto", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.Comparacao", b =>
                 {
                     b.Navigation("Divergencias");
@@ -948,6 +1103,11 @@ namespace SurveillanceAPI.Migrations
             modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
                 {
                     b.Navigation("Historico");
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.Navigation("Itens");
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalRegistro", b =>

@@ -16,6 +16,8 @@ public class AppDbContext : DbContext
     public DbSet<EventoFiscalRegistro> EventosFiscais => Set<EventoFiscalRegistro>();
     public DbSet<CatalogoProduto> CatalogoProdutos => Set<CatalogoProduto>();
     public DbSet<ErpMes> ErpMeses => Set<ErpMes>();
+    public DbSet<EstoqueInicial> EstoquesIniciais => Set<EstoqueInicial>();
+    public DbSet<EstoqueInicialItem> EstoqueInicialItens => Set<EstoqueInicialItem>();
     public DbSet<Comparacao> Comparacoes => Set<Comparacao>();
     public DbSet<Divergencia> Divergencias => Set<Divergencia>();
     public DbSet<HistoricoDivergencia> HistoricosDivergencia => Set<HistoricoDivergencia>();
