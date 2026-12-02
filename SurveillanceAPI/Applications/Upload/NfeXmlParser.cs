@@ -9,7 +9,6 @@ using SurveillanceAPI.Exceptions;
 
 namespace SurveillanceAPI.Applications.Upload;
 
-
 public static class NfeXmlParser
 {
     private const int LimiteCaracteres = 5_000_000;
@@ -52,7 +51,7 @@ public static class NfeXmlParser
         }
 
         var chave = LerChave(inf);
-        ValidarProtocolo(raiz, chave);
+        var statusProtocolo = ValidarProtocolo(raiz, chave);
 
         var ide = Filho(inf, "ide");
         var modelo = Texto(ide, "mod");
@@ -71,7 +70,6 @@ public static class NfeXmlParser
         if (cnpjEmitente.Length == 0) throw new DomainException("A nota não informa o CNPJ do emitente.");
 
         var cnpjDestinatario = Texto(destinatario, "CNPJ");
-
         if (cnpjDestinatario.Length == 0 && !ehNfce)
             throw new DomainException("A nota não informa o CNPJ do destinatário.");
 
@@ -110,6 +108,8 @@ public static class NfeXmlParser
             NomeEmitente = nomeEmitente.Length == 0 ? null : nomeEmitente,
             CnpjDestinatario = cnpjDestinatario,
             ValorTotal = Decimal(Texto(totais, "vNF"), "vNF"),
+            StatusProtocolo = statusProtocolo,
+            NaoAutorizada = statusProtocolo is not null && statusProtocolo is not ("100" or "150"),
             Itens = itens
         };
     }
@@ -128,18 +128,23 @@ public static class NfeXmlParser
         return chave;
     }
 
-    private static void ValidarProtocolo(XElement raiz, string chave)
+    private static readonly HashSet<string> StatusAceitos =
+        new(StringComparer.Ordinal) { "100", "150", "101", "110", "301", "302", "303" };
+
+    private static string? ValidarProtocolo(XElement raiz, string chave)
     {
         var protocolo = Achar(raiz, "infProt");
-        if (protocolo is null) return;
+        if (protocolo is null) return null;
 
         var status = Texto(protocolo, "cStat");
-        if (status is not ("100" or "150"))
-            throw new DomainException($"A nota não está autorizada (cStat {Limitar(status)}).");
+        if (!StatusAceitos.Contains(status))
+            throw new DomainException($"O status do protocolo da nota não é reconhecido (cStat {Limitar(status)}).");
 
         var chaveProtocolo = ChaveDfe.Normalizar(Texto(protocolo, "chNFe"));
         if (chaveProtocolo.Length > 0 && chaveProtocolo != chave)
             throw new DomainException("A chave do protocolo de autorização não confere com a chave da nota.");
+
+        return status;
     }
 
     private static XElement? Filho(XElement? pai, string nome) =>

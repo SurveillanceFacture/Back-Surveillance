@@ -15,11 +15,9 @@ using SurveillanceAPI.Interface;
 
 namespace SurveillanceAPI.Applications.Service;
 
-// Fluxo: PROPOR (código calcula, IA só explica) -> auditor revisa o "antes → depois" -> APLICAR.
-// Nada é alterado no ERP sem uma decisão explícita, e a alteração vale só para o JSON (cópia corrigida).
 public class CorrecaoService
 {
-    private const int MaximoItensNota = 990; // limite de itens de uma NF-e
+    private const int MaximoItensNota = 990; 
     private static readonly TimeSpan ValidadeProposta = TimeSpan.FromMinutes(30);
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 
@@ -370,7 +368,6 @@ public class CorrecaoService
         if (!ChaveDfe.Valida(ChaveDfe.Normalizar(nota.ChaveAcesso)))
             throw new DomainException("A chave de acesso da nota é inválida (44 posições; o trecho do CNPJ pode ter letras).");
 
-        // Loja.NormalizarCnpj já aceita letras e dígitos (CNPJ alfanumérico).
         if (Loja.NormalizarCnpj(nota.CnpjDaLoja).Length != 14)
             throw new DomainException("O CNPJ da loja na nota é inválido (destinatário numa NF-e, emitente numa NFC-e).");
 
@@ -381,7 +378,6 @@ public class CorrecaoService
             throw new DomainException($"A nota excede o limite de {MaximoItensNota} itens.");
     }
 
-    // O auditor só mexe em notas da(s) loja(s) pela(s) qual(is) é responsável.
     private async Task<Loja> ObterLojaDoAuditorAsync(Guid usuarioId, NotaFiscalDto nota, CancellationToken ct)
     {
         var cnpj = Loja.NormalizarCnpj(nota.CnpjDaLoja);
@@ -396,8 +392,6 @@ public class CorrecaoService
     {
         var cnpjErp = Loja.NormalizarCnpj(erp.Loja?.Cnpj ?? string.Empty);
 
-        // O ERP real identifica a loja só pelo código ("L01"), sem CNPJ. Nesse caso não há o que comparar aqui;
-        // a conferência pelo código fica a cargo do CodigoErp cadastrado na loja.
         if (cnpjErp.Length > 0 && cnpjErp != loja.Cnpj)
             throw new DomainException("O CNPJ da loja no JSON do ERP não confere com a loja da nota.");
 
@@ -419,10 +413,9 @@ public class CorrecaoService
         }
     }
 
-    // Hash do JSON compacto: não muda com espaços/identação, muda com qualquer valor ou ordem de campos.
     private static string HashJson(JsonNode node) => Sha256Hex(node.ToJsonString());
 
-    private static string HashNota(NotaFiscalDto nota) => Sha256Hex(JsonSerializer.Serialize(nota, JsonOpts));
+    internal static string HashNota(NotaFiscalDto nota) => Sha256Hex(JsonSerializer.Serialize(nota, JsonOpts));
 
     private static string Sha256Hex(string texto) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto))).ToLowerInvariant();

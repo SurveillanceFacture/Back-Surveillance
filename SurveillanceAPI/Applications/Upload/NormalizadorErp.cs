@@ -1,3 +1,4 @@
+using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
@@ -16,24 +17,21 @@ public static class TiposPendencia
 {
     public const string ProdutoNaoCadastrado = "ProdutoNaoCadastrado";
     public const string UnidadeSemFator = "UnidadeSemFator";
+    public const string ProdutoErpNaoCadastrado = "ProdutoErpNaoCadastrado";
 }
 
-public sealed record PendenciaNormalizacao(string Tipo, int NumeroItem, string Ean, string Unidade);
+public sealed record PendenciaNormalizacao(string Tipo, int NumeroItem, string Ean, string Unidade, string CodigoProduto = "");
 
 public sealed record ResultadoNormalizacao(
     NotaFiscalDto Nota, MovimentacaoErpDto Erp, IReadOnlyList<PendenciaNormalizacao> Pendencias);
 
-// Põe nota e ERP na mesma "língua" antes do motor comparar:
-//  1. itens do ERP ganham EAN e NCM do catálogo (o lançamento só traz codigo_produto);
-//  2. itens da nota em unidade de compra (CX) são convertidos para a unidade do estoque (UN) pelo fator.
-// Nunca altera os objetos recebidos: devolve cópias.
 public static class NormalizadorErp
 {
-    // O ERP grava preço com 2 casas; 4 mantém precisão suficiente sem criar dízimas longas.
-    private const int CasasValorUnitario = 4;
+    private const int CasasValorUnitario = 6;
 
     public static ResultadoNormalizacao Normalizar(
-        NotaFiscalDto nota, MovimentacaoErpDto erp, IReadOnlyCollection<ProdutoCatalogo> catalogo)
+        NotaFiscalDto nota, MovimentacaoErpDto erp, IReadOnlyCollection<ProdutoCatalogo> catalogo,
+        string? chaveParaPendenciasErp = null)
     {
         var porCodigo = IndexarUnicos(catalogo, p => p.Codigo);
         var porEan = IndexarUnicos(catalogo, p => p.Ean);
@@ -60,7 +58,14 @@ public static class NormalizadorErp
             Sistema = erp.Sistema,
             Gerado_em = erp.Gerado_em,
             TotalMovimentacoes = erp.TotalMovimentacoes,
-            Movimentacoes = erp.Movimentacoes.Select(l => EnriquecerLancamento(l, porCodigo)).ToList()
+            Movimentacoes = erp.Movimentacoes
+                .Select(l => EnriquecerLancamento(
+                    l, porCodigo,
+                    chaveParaPendenciasErp is not null
+                    && ChaveDfe.Normalizar(l.Documento?.Chave) == chaveParaPendenciasErp
+                        ? pendencias
+                        : null))
+                .ToList()
         };
 
         return new ResultadoNormalizacao(notaNormalizada, erpEnriquecido, pendencias);
@@ -102,7 +107,8 @@ public static class NormalizadorErp
     }
 
     private static LancamentoMovimentacaoDto EnriquecerLancamento(
-        LancamentoMovimentacaoDto lancamento, Dictionary<string, ProdutoCatalogo> porCodigo) =>
+        LancamentoMovimentacaoDto lancamento, Dictionary<string, ProdutoCatalogo> porCodigo,
+        List<PendenciaNormalizacao>? coletor) =>
         new()
         {
             IdLancamento = lancamento.IdLancamento,
@@ -110,14 +116,24 @@ public static class NormalizadorErp
             DataLancamento = lancamento.DataLancamento,
             Documento = lancamento.Documento,
             ParceiroCnpj = lancamento.ParceiroCnpj,
-            Itens = lancamento.Itens.Select(i => EnriquecerItem(i, porCodigo)).ToList()
+            Itens = lancamento.Itens.Select(i => EnriquecerItem(i, porCodigo, coletor)).ToList()
         };
 
     private static ItemMovimentacaoErpDto EnriquecerItem(
-        ItemMovimentacaoErpDto item, Dictionary<string, ProdutoCatalogo> porCodigo)
+        ItemMovimentacaoErpDto item, Dictionary<string, ProdutoCatalogo> porCodigo,
+        List<PendenciaNormalizacao>? coletor)
     {
-        if (item is null || !porCodigo.TryGetValue((item.CodigoProduto ?? string.Empty).Trim(), out var produto))
-            return item!;
+        if (item is null) return item!;
+
+        var codigo = (item.CodigoProduto ?? string.Empty).Trim();
+        if (!porCodigo.TryGetValue(codigo, out var produto))
+        {
+            if (coletor is not null && string.IsNullOrWhiteSpace(item.Ean))
+                coletor.Add(new PendenciaNormalizacao(
+                    TiposPendencia.ProdutoErpNaoCadastrado, 0, string.Empty, item.Unidade ?? string.Empty, codigo));
+
+            return item;
+        }
 
         return new ItemMovimentacaoErpDto
         {
@@ -126,7 +142,6 @@ public static class NormalizadorErp
             Unidade = item.Unidade,
             ValorUnitario = item.ValorUnitario,
             ValorTotal = item.ValorTotal,
-
             Ean = string.IsNullOrWhiteSpace(item.Ean) ? produto.Ean : item.Ean,
             NCM = string.IsNullOrWhiteSpace(item.NCM) ? produto.Ncm : item.NCM
         };

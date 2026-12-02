@@ -27,13 +27,18 @@ public class NotaFiscalDto
     [JsonPropertyName("cnpj_destinatario")]
     public string CnpjDestinatario { get; init; } = string.Empty;
 
-    
     [JsonPropertyName("modelo")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Modelo { get; init; }
 
     [JsonIgnore]
     public string CnpjDaLoja => Modelo == 65 ? CnpjEmitente : CnpjDestinatario; 
+
+    [JsonIgnore]
+    public bool NaoAutorizada { get; init; }
+
+    [JsonIgnore]
+    public string? StatusProtocolo { get; init; }
 
     [JsonPropertyName("valor_total")]
     public decimal ValorTotal { get; init; } 

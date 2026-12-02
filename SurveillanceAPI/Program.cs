@@ -27,6 +27,7 @@ using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Transcricao;
 using Microsoft.Extensions.Options;
 using SurveillanceAPI.Applications.Catalogo;
+using SurveillanceAPI.Applications.Upload;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -135,6 +136,9 @@ builder.Services.AddHttpClient<IGroqChatClient, GroqChatClient>((sp, client) =>
 });
 
 builder.Services.AddScoped<ITranscritorDivergencias, TranscritorDivergencias>();
+builder.Services.AddScoped<ErpService>();
+builder.Services.AddScoped<UploadAnaliseService>();
+builder.Services.AddScoped<TranscritorSomenteTemplate>();
 builder.Services.AddScoped<AnalisadorDocumento>();
 builder.Services.AddScoped<CorrecaoService>();
 builder.Services.AddScoped<DivergenciaService>();

@@ -312,12 +312,41 @@ public class NfeXmlParserTests
     }
 
     [Fact]
-    public void Rejeita_nota_nao_autorizada()
+    public void Rejeita_status_de_protocolo_desconhecido()
     {
-        var xml = Nota50001.Replace("<cStat>100</cStat>", "<cStat>101</cStat>");
+        var xml = Nota50001.Replace("<cStat>100</cStat>", "<cStat>999</cStat>");
 
         var ex = Assert.Throws<DomainException>(() => NfeXmlParser.Ler(xml));
-        Assert.Contains("não está autorizada", ex.Message);
+        Assert.Contains("não é reconhecido", ex.Message);
+    }
+
+    [Theory]
+    [InlineData("101")]
+    [InlineData("110")]
+    [InlineData("301")]
+    [InlineData("302")]
+    [InlineData("303")]
+    public void Nota_cancelada_ou_denegada_e_aceita_e_marcada_como_nao_autorizada(string status)
+    {
+        var xml = Nota50001.Replace("<cStat>100</cStat>", $"<cStat>{status}</cStat>");
+
+        var nota = NfeXmlParser.Ler(xml);
+
+        Assert.True(nota.NaoAutorizada);
+        Assert.Equal(status, nota.StatusProtocolo);
+    }
+
+    [Theory]
+    [InlineData("100")]
+    [InlineData("150")]
+    public void Nota_autorizada_nao_e_marcada(string status)
+    {
+        var xml = Nota50001.Replace("<cStat>100</cStat>", $"<cStat>{status}</cStat>");
+
+        var nota = NfeXmlParser.Ler(xml);
+
+        Assert.False(nota.NaoAutorizada);
+        Assert.Equal(status, nota.StatusProtocolo);
     }
 
     [Fact]

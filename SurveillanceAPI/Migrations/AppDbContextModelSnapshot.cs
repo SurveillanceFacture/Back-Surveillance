@@ -320,6 +320,47 @@ namespace SurveillanceAPI.Migrations
                     b.ToTable("Divergencia", (string)null);
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.ErpMes", b =>
+                {
+                    b.Property<Guid>("ErpMesId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Competencia")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EnviadoPorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalLancamentos")
+                        .HasColumnType("int");
+
+                    b.HasKey("ErpMesId");
+
+                    b.HasIndex("EnviadoPorUsuarioId");
+
+                    b.HasIndex("LojaId", "Competencia")
+                        .IsUnique();
+
+                    b.ToTable("ErpMes", (string)null);
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.HistoricoDivergencia", b =>
                 {
                     b.Property<long>("HistoricoDivergenciaId")
@@ -594,6 +635,21 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("Comparacao");
 
                     b.Navigation("ResolvidoPorUsuario");
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.ErpMes", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("EnviadoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.HistoricoDivergencia", b =>

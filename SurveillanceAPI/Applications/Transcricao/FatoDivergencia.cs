@@ -8,10 +8,15 @@ public static class TiposFato
     public const string ValorDiferente = "ValorDiferente";
     public const string ItemAusenteNoErp = "ItemAusenteNoErp";
     public const string ItemSomenteNoErp = "ItemSomenteNoErp";
+
+    public const string NotaSemLancamento = "NotaSemLancamento";
+    public const string NotaNaoAutorizadaLancada = "NotaNaoAutorizadaLancada";
+    public const string ProdutoNaoCadastrado = "ProdutoNaoCadastrado";
+    public const string ProdutoErpNaoCadastrado = "ProdutoErpNaoCadastrado";
+    public const string UnidadeSemFator = "UnidadeSemFator";
 }
 
-// Fato já calculado e verificado em C#. É a ÚNICA coisa que a IA enxerga: nenhum texto livre da nota
-// (descrição de produto, razão social etc.) entra aqui.
+
 public sealed record FatoDivergencia
 {
     public required string Ref { get; init; }
@@ -25,16 +30,13 @@ public sealed record FatoDivergencia
     public string? Diferenca { get; init; }
     public string? Sentido { get; init; }
 
-    // Proposta de correção (sempre: ajustar o ERP para o valor do XML).
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool PropostaAlterarErp { get; init; }
     public string? TotalErpAtual { get; init; }
     public string? TotalErpProposto { get; init; }
 
-    // Frase fixa escrita em código explicando por que não há correção automática.
     public string? SemCorrecao { get; init; }
 
-    // Tudo que a transcrição tem permissão de citar numericamente.
     public IEnumerable<string?> ValoresPermitidos()
     {
         yield return NumeroItem?.ToString(CultureInfo.InvariantCulture);

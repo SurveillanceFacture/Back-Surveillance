@@ -2,7 +2,6 @@ using System.Text;
 
 namespace SurveillanceAPI.Applications.Transcricao;
 
-// Texto determinístico: é o fallback quando a IA está fora, devolve algo inválido ou está desligada.
 public static class TranscricaoTemplate
 {
     public static string Item(FatoDivergencia f)
@@ -16,7 +15,21 @@ public static class TranscricaoTemplate
         };
 
         string descricao;
-        if (f.Tipo == TiposFato.ItemSomenteNoErp)
+        if (f.Tipo is TiposFato.NotaSemLancamento or TiposFato.NotaNaoAutorizadaLancada)
+        {
+            descricao = $"Nota fiscal: {f.Sentido}.";
+        }
+        else if (f.Tipo == TiposFato.ProdutoErpNaoCadastrado)
+        {
+            var codigo = string.IsNullOrWhiteSpace(f.ValorErp) ? "" : $" (código {f.ValorErp})";
+            descricao = $"Item do ERP{codigo}: {f.Sentido}.";
+        }
+        else if (f.Tipo is TiposFato.ProdutoNaoCadastrado or TiposFato.UnidadeSemFator)
+        {
+            var unidade = string.IsNullOrWhiteSpace(f.ValorXml) ? "" : $" (unidade na nota: {f.ValorXml})";
+            descricao = $"{origem}: {f.Sentido}{unidade}.";
+        }
+        else if (f.Tipo == TiposFato.ItemSomenteNoErp)
         {
             descricao = $"{origem}: foi lançado no ERP, mas não consta na nota fiscal.";
         }

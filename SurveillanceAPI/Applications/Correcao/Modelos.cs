@@ -25,6 +25,10 @@ public sealed record AnaliseDocumento(
 // Frases fixas escritas em código (nunca vêm do XML), por isso podem ir à IA sem risco de injeção.
 public static class MotivosSemCorrecao
 {
+    public const string NotaSemLancamento = "a nota não tem lançamento no ERP; o lançamento deve ser feito manualmente no ERP";
+    public const string CatalogoDesatualizado = "o produto não consta no catálogo; atualize o catálogo e envie a nota novamente";
+    public const string UnidadeSemFator = "a unidade da nota não tem fator de conversão no catálogo; cadastre o fator e envie a nota novamente";
+    public const string NotaNaoAutorizadaLancada = "a nota foi cancelada ou denegada; confira e estorne o lançamento no ERP";
     public const string NcmDoCadastro = "o NCM do ERP vem do cadastro de produtos; o ajuste deve ser feito no cadastro do produto, não no lançamento";
     public const string ItemSomenteNoErp = "o item consta no ERP e não na nota; a conferência ou remoção deve ser feita manualmente no ERP";
     public const string ItemAusente = "o item precisa ser lançado manualmente no ERP";
@@ -37,14 +41,11 @@ public static class MotivosSemCorrecao
     public const string SemGtin = "o item não tem EAN (GTIN) válido e não dá para localizá-lo com segurança no ERP";
 }
 
-// Chave de acesso de DF-e: 44 posições. Desde 01/07/2026 (NT 2026.004) o trecho do CNPJ do emitente
-// pode ter letras, então a chave NÃO é mais um número: [0-9]{6}[A-Z0-9]{12}[0-9]{26}.
 public static class ChaveDfe
 {
     private static readonly Regex Formato =
         new("^[0-9]{6}[A-Z0-9]{12}[0-9]{26}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-    // Mantém só dígitos e letras A-Z (maiúsculas): tira espaços e pontuação do DANFE e padroniza a caixa.
     public static string Normalizar(string? valor)
     {
         if (string.IsNullOrEmpty(valor)) return string.Empty;
@@ -62,8 +63,6 @@ public static class ChaveDfe
 
     public static bool Valida(string normalizada) => Formato.IsMatch(normalizada);
 
-    // Dígito verificador (módulo 11, pesos 2..9 da direita para a esquerda sobre os 43 primeiros caracteres).
-    // Letras valem (código ASCII - 48), regra do CNPJ alfanumérico. Chave com DV errado não é uma chave real.
     public static bool DvConfere(string normalizada)
     {
         if (!Valida(normalizada)) return false;

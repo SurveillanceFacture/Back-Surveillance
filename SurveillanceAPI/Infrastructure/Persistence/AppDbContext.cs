@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     public DbSet<TipoUsuario> TiposUsuario => Set<TipoUsuario>();
     public DbSet<Loja> Lojas => Set<Loja>();
     public DbSet<CatalogoProduto> CatalogoProdutos => Set<CatalogoProduto>();
+    public DbSet<ErpMes> ErpMeses => Set<ErpMes>();
     public DbSet<Comparacao> Comparacoes => Set<Comparacao>();
     public DbSet<Divergencia> Divergencias => Set<Divergencia>();
     public DbSet<HistoricoDivergencia> HistoricosDivergencia => Set<HistoricoDivergencia>();
