@@ -38,7 +38,6 @@ if (usarForwardedHeaders)
     {
         o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         o.ForwardLimit = 1;
-        o.KnownNetworks.Clear();
         o.KnownProxies.Clear();
     });
 }
@@ -115,6 +114,7 @@ builder.Services.AddScoped<IConciliacaoRegra, NcmRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, UnidadeMedidaRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CfopRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CodigoProdutoRegra>();
+builder.Services.AddScoped<IConciliacaoRepository, ConciliacaoRepository>();
 
 
 builder.Services.AddScoped<ConciliacaoEngine>();
@@ -147,6 +147,7 @@ builder.Services.AddScoped<DivergenciaService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DiagnosticoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddScoped<ConciliacaoService>();
 builder.Services.AddProblemDetails();
 
 
