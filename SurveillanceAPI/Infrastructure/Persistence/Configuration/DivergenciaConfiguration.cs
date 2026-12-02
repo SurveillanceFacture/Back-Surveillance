@@ -21,6 +21,12 @@ public class DivergenciaConfiguration : IEntityTypeConfiguration<Divergencia>
         builder.Property(d => d.Descricao).HasMaxLength(500);
         builder.Property(d => d.AcaoRecomendada).HasMaxLength(500);
         builder.Property(d => d.Observacao).HasMaxLength(1000);
+        builder.Property(d => d.ValorJson).HasMaxLength(500);
+        builder.Property(d => d.Ean).HasMaxLength(14);
+        builder.Property(d => d.CodigoProduto).HasMaxLength(60);
+        builder.Property(d => d.Cfop).HasMaxLength(4);
+        builder.Property(d => d.Transcricao).HasMaxLength(4000);
+        builder.Property(d => d.MotivoSemCorrecao).HasMaxLength(300);
         builder.Property(d => d.DataDeteccao).IsRequired();
 
         builder.Property(d => d.Gravidade).HasConversion<string>().HasMaxLength(20).IsRequired();

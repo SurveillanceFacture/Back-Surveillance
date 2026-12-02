@@ -17,6 +17,7 @@ namespace SurveillanceAPI.Controllers;
 public class LojaController : ControllerBase
 {
     private const string Admin = nameof(TipoUsuarioEnum.Administrador);
+    private const string Gerente = nameof(TipoUsuarioEnum.Gerente);
 
     private readonly LojaService _service;
 
@@ -31,7 +32,7 @@ public class LojaController : ControllerBase
 
     [HttpPost]
     [Authorize(Roles = Admin)]
-    [EnableRateLimiting("login")]
+    [EnableRateLimiting("admin")]
     [ProducesResponseType(typeof(LerLojaDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -62,6 +63,17 @@ public class LojaController : ControllerBase
     public async Task<ActionResult<LerLojaDto>> Atualizar(Guid id, AtualizarLojaDto dto, CancellationToken ct)
     {
         return Ok(await _service.AtualizarAsync(id, dto, ct));
+    }
+
+    // A meta mensal é do gerente: só ele, na própria loja. Auditor e administrador consultam (GET).
+    [HttpPut("{id:guid}/meta")]
+    [Authorize(Roles = Gerente)]
+    [ProducesResponseType(typeof(LerLojaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<LerLojaDto>> DefinirMeta(Guid id, DefinirMetaLojaDto dto, CancellationToken ct)
+    {
+        return Ok(await _service.DefinirMetaAsync(id, dto.MetaMensalNotas, UsuarioLogadoId, ct));
     }
 
     [HttpDelete("{id:guid}")]

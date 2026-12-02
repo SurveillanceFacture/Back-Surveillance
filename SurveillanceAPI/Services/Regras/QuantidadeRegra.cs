@@ -1,10 +1,12 @@
-﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
+﻿using SurveillanceAPI.Domains;
+using System.Globalization;
+using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
 
 namespace SurveillanceAPI.Services.Regras
 {
-    public class QuantidadeRegra: IConciliacaoRegra
+    public class QuantidadeRegra : IConciliacaoRegra
     {
         public string NomeCampo => "Quantidade";
 
@@ -17,13 +19,13 @@ namespace SurveillanceAPI.Services.Regras
                     NumeroItem = ItemXML.NumeroItem,
                     CampoComparado = NomeCampo,
                     Ean = ItemXML.Ean,
-                    ValorXML = ItemXML.Quantidade.ToString(),
-                    ValorERP = ItemERP.Quantidade.ToString(),
-                    Gravidade = "Critica",
+                    ValorXML = ItemXML.Quantidade.ToString(CultureInfo.InvariantCulture),
+                    ValorERP = ItemERP.Quantidade.ToString(CultureInfo.InvariantCulture),
+                    Gravidade = nameof(GravidadeDivergencia.Critica),
                     DataDeteccao = DateTimeOffset.UtcNow
                 };
             }
-                return null;
+            return null;
         }
     }
 }

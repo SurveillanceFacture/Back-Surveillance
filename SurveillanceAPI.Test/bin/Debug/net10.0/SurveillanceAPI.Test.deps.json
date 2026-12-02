@@ -25,8 +25,7 @@
         "runtime": {
           "lib/net8.0/Azure.Core.dll": {
             "assemblyVersion": "1.47.1.0",
-            "fileVersion": "1.4700.125.36505",
-            "localPath": "Azure.Core.dll"
+            "fileVersion": "1.4700.125.36505"
           }
         }
       },
@@ -39,8 +38,7 @@
         "runtime": {
           "lib/net8.0/Azure.Identity.dll": {
             "assemblyVersion": "1.14.2.0",
-            "fileVersion": "1.1400.225.36004",
-            "localPath": "Azure.Identity.dll"
+            "fileVersion": "1.1400.225.36004"
           }
         }
       },
@@ -51,8 +49,7 @@
         "runtime": {
           "lib/net10.0/MailKit.dll": {
             "assemblyVersion": "5.0.0.0",
-            "fileVersion": "5.0.0.0",
-            "localPath": "MailKit.dll"
+            "fileVersion": "5.0.0.0"
           }
         }
       },
@@ -63,8 +60,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.AspNetCore.Authentication.JwtBearer.dll": {
             "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
-            "localPath": "Microsoft.AspNetCore.Authentication.JwtBearer.dll"
+            "fileVersion": "10.0.1426.52326"
           }
         }
       },
@@ -75,8 +71,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.AspNetCore.OpenApi.dll": {
             "assemblyVersion": "10.0.14.0",
-            "fileVersion": "10.0.1426.52326",
-            "localPath": "Microsoft.AspNetCore.OpenApi.dll"
+            "fileVersion": "10.0.1426.52326"
           }
         }
       },
@@ -84,8 +79,7 @@
         "runtime": {
           "lib/netstandard2.1/Microsoft.Bcl.AsyncInterfaces.dll": {
             "assemblyVersion": "8.0.0.0",
-            "fileVersion": "8.0.23.53103",
-            "localPath": "Microsoft.Bcl.AsyncInterfaces.dll"
+            "fileVersion": "8.0.23.53103"
           }
         }
       },
@@ -93,8 +87,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.Bcl.Cryptography.dll": {
             "assemblyVersion": "10.0.0.2",
-            "fileVersion": "10.0.225.61305",
-            "localPath": "Microsoft.Bcl.Cryptography.dll"
+            "fileVersion": "10.0.225.61305"
           }
         }
       },
@@ -102,8 +95,7 @@
         "runtime": {
           "lib/net8.0/Microsoft.VisualStudio.CodeCoverage.Shim.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.225.12603",
-            "localPath": "Microsoft.VisualStudio.CodeCoverage.Shim.dll"
+            "fileVersion": "17.1400.225.12603"
           }
         }
       },
@@ -121,62 +113,48 @@
         "runtime": {
           "lib/net9.0/Microsoft.Data.SqlClient.dll": {
             "assemblyVersion": "6.0.0.0",
-            "fileVersion": "6.11.25226.3",
-            "localPath": "Microsoft.Data.SqlClient.dll"
+            "fileVersion": "6.11.25226.3"
           }
         },
         "resources": {
           "lib/net9.0/cs/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "cs"
           },
           "lib/net9.0/de/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "de"
           },
           "lib/net9.0/es/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "es"
           },
           "lib/net9.0/fr/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "fr"
           },
           "lib/net9.0/it/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "it"
           },
           "lib/net9.0/ja/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "ja"
           },
           "lib/net9.0/ko/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "ko"
           },
           "lib/net9.0/pl/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "pl"
           },
           "lib/net9.0/pt-BR/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net9.0/ru/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "ru"
           },
           "lib/net9.0/tr/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "tr"
           },
           "lib/net9.0/zh-Hans/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net9.0/zh-Hant/Microsoft.Data.SqlClient.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.Data.SqlClient.resources.dll"
+            "locale": "zh-Hant"
           }
         },
         "runtimeTargets": {
@@ -184,15 +162,13 @@
             "rid": "unix",
             "assetType": "runtime",
             "assemblyVersion": "6.0.0.0",
-            "fileVersion": "6.11.25226.3",
-            "localPath": "runtimes/unix/lib/net9.0/Microsoft.Data.SqlClient.dll"
+            "fileVersion": "6.11.25226.3"
           },
           "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll": {
             "rid": "win",
             "assetType": "runtime",
             "assemblyVersion": "6.0.0.0",
-            "fileVersion": "6.11.25226.3",
-            "localPath": "runtimes/win/lib/net9.0/Microsoft.Data.SqlClient.dll"
+            "fileVersion": "6.11.25226.3"
           }
         }
       },
@@ -201,20 +177,17 @@
           "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll": {
             "rid": "win-arm64",
             "assetType": "native",
-            "fileVersion": "6.2.0.0",
-            "localPath": "runtimes/win-arm64/native/Microsoft.Data.SqlClient.SNI.dll"
+            "fileVersion": "6.2.0.0"
           },
           "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll": {
             "rid": "win-x64",
             "assetType": "native",
-            "fileVersion": "6.2.0.0",
-            "localPath": "runtimes/win-x64/native/Microsoft.Data.SqlClient.SNI.dll"
+            "fileVersion": "6.2.0.0"
           },
           "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll": {
             "rid": "win-x86",
             "assetType": "native",
-            "fileVersion": "6.2.0.0",
-            "localPath": "runtimes/win-x86/native/Microsoft.Data.SqlClient.SNI.dll"
+            "fileVersion": "6.2.0.0"
           }
         }
       },
@@ -225,8 +198,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.25.52411",
-            "localPath": "Microsoft.EntityFrameworkCore.dll"
+            "fileVersion": "10.0.25.52411"
           }
         }
       },
@@ -234,8 +206,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Abstractions.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.25.52411",
-            "localPath": "Microsoft.EntityFrameworkCore.Abstractions.dll"
+            "fileVersion": "10.0.25.52411"
           }
         }
       },
@@ -246,8 +217,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.Relational.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.25.52411",
-            "localPath": "Microsoft.EntityFrameworkCore.Relational.dll"
+            "fileVersion": "10.0.25.52411"
           }
         }
       },
@@ -259,8 +229,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.EntityFrameworkCore.SqlServer.dll": {
             "assemblyVersion": "10.0.0.0",
-            "fileVersion": "10.0.25.52411",
-            "localPath": "Microsoft.EntityFrameworkCore.SqlServer.dll"
+            "fileVersion": "10.0.25.52411"
           }
         }
       },
@@ -271,8 +240,7 @@
         "runtime": {
           "lib/net8.0/Microsoft.Identity.Client.dll": {
             "assemblyVersion": "4.73.1.0",
-            "fileVersion": "4.73.1.0",
-            "localPath": "Microsoft.Identity.Client.dll"
+            "fileVersion": "4.73.1.0"
           }
         }
       },
@@ -284,8 +252,7 @@
         "runtime": {
           "lib/net8.0/Microsoft.Identity.Client.Extensions.Msal.dll": {
             "assemblyVersion": "4.73.1.0",
-            "fileVersion": "4.73.1.0",
-            "localPath": "Microsoft.Identity.Client.Extensions.Msal.dll"
+            "fileVersion": "4.73.1.0"
           }
         }
       },
@@ -293,8 +260,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.Abstractions.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.Abstractions.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -305,8 +271,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.JsonWebTokens.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.JsonWebTokens.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -317,8 +282,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.Logging.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.Logging.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -329,8 +293,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.Protocols.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.Protocols.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -342,8 +305,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.Protocols.OpenIdConnect.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -355,8 +317,7 @@
         "runtime": {
           "lib/net10.0/Microsoft.IdentityModel.Tokens.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "Microsoft.IdentityModel.Tokens.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -370,8 +331,7 @@
         "runtime": {
           "lib/net8.0/Microsoft.OpenApi.dll": {
             "assemblyVersion": "2.12.2.0",
-            "fileVersion": "2.12.2.0",
-            "localPath": "Microsoft.OpenApi.dll"
+            "fileVersion": "2.12.2.0"
           }
         }
       },
@@ -379,8 +339,7 @@
         "runtime": {
           "lib/netstandard2.0/Microsoft.SqlServer.Server.dll": {
             "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0",
-            "localPath": "Microsoft.SqlServer.Server.dll"
+            "fileVersion": "1.0.0.0"
           }
         }
       },
@@ -388,124 +347,95 @@
         "runtime": {
           "lib/net8.0/Microsoft.TestPlatform.CoreUtilities.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.TestPlatform.CoreUtilities.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/Microsoft.TestPlatform.PlatformAbstractions.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.TestPlatform.PlatformAbstractions.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/Microsoft.VisualStudio.TestPlatform.ObjectModel.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.VisualStudio.TestPlatform.ObjectModel.dll"
+            "fileVersion": "17.1400.125.30202"
           }
         },
         "resources": {
           "lib/net8.0/cs/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "cs"
           },
           "lib/net8.0/cs/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "cs"
           },
           "lib/net8.0/de/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "de"
           },
           "lib/net8.0/de/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "de"
           },
           "lib/net8.0/es/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "es"
           },
           "lib/net8.0/es/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "es"
           },
           "lib/net8.0/fr/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "fr"
           },
           "lib/net8.0/fr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "fr"
           },
           "lib/net8.0/it/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "it"
           },
           "lib/net8.0/it/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "it"
           },
           "lib/net8.0/ja/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "ja"
           },
           "lib/net8.0/ja/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "ja"
           },
           "lib/net8.0/ko/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "ko"
           },
           "lib/net8.0/ko/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "ko"
           },
           "lib/net8.0/pl/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "pl"
           },
           "lib/net8.0/pl/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "pl"
           },
           "lib/net8.0/pt-BR/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net8.0/ru/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "ru"
           },
           "lib/net8.0/ru/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "ru"
           },
           "lib/net8.0/tr/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "tr"
           },
           "lib/net8.0/tr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "tr"
           },
           "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CoreUtilities.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.TestPlatform.CoreUtilities.resources.dll"
+            "locale": "zh-Hant"
           },
           "lib/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.VisualStudio.TestPlatform.ObjectModel.resources.dll"
+            "locale": "zh-Hant"
           }
         }
       },
@@ -517,186 +447,142 @@
         "runtime": {
           "lib/net8.0/Microsoft.TestPlatform.CommunicationUtilities.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.TestPlatform.CommunicationUtilities.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/Microsoft.TestPlatform.CrossPlatEngine.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.TestPlatform.CrossPlatEngine.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/Microsoft.TestPlatform.Utilities.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.TestPlatform.Utilities.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/Microsoft.VisualStudio.TestPlatform.Common.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "Microsoft.VisualStudio.TestPlatform.Common.dll"
+            "fileVersion": "17.1400.125.30202"
           },
           "lib/net8.0/testhost.dll": {
             "assemblyVersion": "15.0.0.0",
-            "fileVersion": "17.1400.125.30202",
-            "localPath": "testhost.dll"
+            "fileVersion": "17.1400.125.30202"
           }
         },
         "resources": {
           "lib/net8.0/cs/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "cs"
           },
           "lib/net8.0/cs/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "cs"
           },
           "lib/net8.0/cs/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "cs",
-            "localPath": "cs/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "cs"
           },
           "lib/net8.0/de/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "de"
           },
           "lib/net8.0/de/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "de"
           },
           "lib/net8.0/de/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "de",
-            "localPath": "de/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "de"
           },
           "lib/net8.0/es/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "es"
           },
           "lib/net8.0/es/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "es"
           },
           "lib/net8.0/es/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "es",
-            "localPath": "es/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "es"
           },
           "lib/net8.0/fr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "fr"
           },
           "lib/net8.0/fr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "fr"
           },
           "lib/net8.0/fr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "fr",
-            "localPath": "fr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "fr"
           },
           "lib/net8.0/it/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "it"
           },
           "lib/net8.0/it/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "it"
           },
           "lib/net8.0/it/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "it",
-            "localPath": "it/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "it"
           },
           "lib/net8.0/ja/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "ja"
           },
           "lib/net8.0/ja/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "ja"
           },
           "lib/net8.0/ja/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "ja",
-            "localPath": "ja/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "ja"
           },
           "lib/net8.0/ko/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "ko"
           },
           "lib/net8.0/ko/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "ko"
           },
           "lib/net8.0/ko/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "ko",
-            "localPath": "ko/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "ko"
           },
           "lib/net8.0/pl/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "pl"
           },
           "lib/net8.0/pl/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "pl"
           },
           "lib/net8.0/pl/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "pl",
-            "localPath": "pl/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "pl"
           },
           "lib/net8.0/pt-BR/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net8.0/pt-BR/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net8.0/pt-BR/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "pt-BR",
-            "localPath": "pt-BR/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "pt-BR"
           },
           "lib/net8.0/ru/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "ru"
           },
           "lib/net8.0/ru/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "ru"
           },
           "lib/net8.0/ru/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "ru",
-            "localPath": "ru/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "ru"
           },
           "lib/net8.0/tr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "tr"
           },
           "lib/net8.0/tr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "tr"
           },
           "lib/net8.0/tr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "tr",
-            "localPath": "tr/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "tr"
           },
           "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net8.0/zh-Hans/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net8.0/zh-Hans/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "zh-Hans",
-            "localPath": "zh-Hans/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "zh-Hans"
           },
           "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CommunicationUtilities.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.TestPlatform.CommunicationUtilities.resources.dll"
+            "locale": "zh-Hant"
           },
           "lib/net8.0/zh-Hant/Microsoft.TestPlatform.CrossPlatEngine.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.TestPlatform.CrossPlatEngine.resources.dll"
+            "locale": "zh-Hant"
           },
           "lib/net8.0/zh-Hant/Microsoft.VisualStudio.TestPlatform.Common.resources.dll": {
-            "locale": "zh-Hant",
-            "localPath": "zh-Hant/Microsoft.VisualStudio.TestPlatform.Common.resources.dll"
+            "locale": "zh-Hant"
           }
         }
       },
@@ -704,8 +590,7 @@
         "runtime": {
           "lib/net10.0/MimeKit.Core.dll": {
             "assemblyVersion": "5.0.0.0",
-            "fileVersion": "5.0.0.0",
-            "localPath": "MimeKit.Core.dll"
+            "fileVersion": "5.0.0.0"
           }
         }
       },
@@ -713,8 +598,7 @@
         "runtime": {
           "lib/net6.0/Newtonsoft.Json.dll": {
             "assemblyVersion": "13.0.0.0",
-            "fileVersion": "13.0.3.27908",
-            "localPath": "Newtonsoft.Json.dll"
+            "fileVersion": "13.0.3.27908"
           }
         }
       },
@@ -722,8 +606,7 @@
         "runtime": {
           "lib/net10.0/Swashbuckle.AspNetCore.SwaggerUI.dll": {
             "assemblyVersion": "11.0.0.0",
-            "fileVersion": "11.0.0.3308",
-            "localPath": "Swashbuckle.AspNetCore.SwaggerUI.dll"
+            "fileVersion": "11.0.0.3308"
           }
         }
       },
@@ -734,8 +617,7 @@
         "runtime": {
           "lib/net8.0/System.ClientModel.dll": {
             "assemblyVersion": "1.5.1.0",
-            "fileVersion": "1.500.125.36405",
-            "localPath": "System.ClientModel.dll"
+            "fileVersion": "1.500.125.36405"
           }
         }
       },
@@ -746,8 +628,7 @@
         "runtime": {
           "lib/net9.0/System.Configuration.ConfigurationManager.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.425.16305",
-            "localPath": "System.Configuration.ConfigurationManager.dll"
+            "fileVersion": "9.0.425.16305"
           }
         }
       },
@@ -759,8 +640,7 @@
         "runtime": {
           "lib/net10.0/System.IdentityModel.Tokens.Jwt.dll": {
             "assemblyVersion": "8.19.2.0",
-            "fileVersion": "8.19.2.26195",
-            "localPath": "System.IdentityModel.Tokens.Jwt.dll"
+            "fileVersion": "8.19.2.26195"
           }
         }
       },
@@ -768,8 +648,7 @@
         "runtime": {
           "lib/net8.0/System.Memory.Data.dll": {
             "assemblyVersion": "8.0.0.1",
-            "fileVersion": "8.0.1024.46610",
-            "localPath": "System.Memory.Data.dll"
+            "fileVersion": "8.0.1024.46610"
           }
         }
       },
@@ -777,8 +656,7 @@
         "runtime": {
           "lib/net9.0/System.Security.Cryptography.ProtectedData.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "9.0.425.16305",
-            "localPath": "System.Security.Cryptography.ProtectedData.dll"
+            "fileVersion": "9.0.425.16305"
           }
         }
       },
@@ -792,8 +670,7 @@
         "runtime": {
           "lib/netstandard2.0/xunit.abstractions.dll": {
             "assemblyVersion": "2.0.0.0",
-            "fileVersion": "2.0.0.0",
-            "localPath": "xunit.abstractions.dll"
+            "fileVersion": "2.0.0.0"
           }
         }
       },
@@ -801,8 +678,7 @@
         "runtime": {
           "lib/net6.0/xunit.assert.dll": {
             "assemblyVersion": "2.9.3.0",
-            "fileVersion": "2.9.3.0",
-            "localPath": "xunit.assert.dll"
+            "fileVersion": "2.9.3.0"
           }
         }
       },
@@ -819,8 +695,7 @@
         "runtime": {
           "lib/netstandard1.1/xunit.core.dll": {
             "assemblyVersion": "2.9.3.0",
-            "fileVersion": "2.9.3.0",
-            "localPath": "xunit.core.dll"
+            "fileVersion": "2.9.3.0"
           }
         }
       },
@@ -831,8 +706,7 @@
         "runtime": {
           "lib/netstandard1.1/xunit.execution.dotnet.dll": {
             "assemblyVersion": "2.9.3.0",
-            "fileVersion": "2.9.3.0",
-            "localPath": "xunit.execution.dotnet.dll"
+            "fileVersion": "2.9.3.0"
           }
         }
       },

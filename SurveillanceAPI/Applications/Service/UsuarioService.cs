@@ -38,7 +38,7 @@ public class UsuarioService
         _repository.Adicionar(usuario);
         await _repository.SalvarAsync(ct);
 
-        return Mapear(usuario);
+        return await ComLojasAsync(usuario, ct);
     }
 
     public async Task<PaginaDto<LerUsuarioDto>> ListarAsync(FiltroUsuarioDto filtro, CancellationToken ct)
@@ -48,7 +48,7 @@ public class UsuarioService
 
         return new PaginaDto<LerUsuarioDto>
         {
-            Itens = itens.Select(Mapear).ToList(),
+            Itens = await MapearComLojasAsync(itens, ct),
             Pagina = filtro.Pagina,
             Tamanho = filtro.Tamanho,
             Total = total
@@ -58,7 +58,7 @@ public class UsuarioService
     public async Task<LerUsuarioDto> ObterAsync(Guid id, CancellationToken ct)
     {
         var usuario = await ObterOuFalharAsync(id, ct);
-        return Mapear(usuario);
+        return await ComLojasAsync(usuario, ct);
     }
 
     public async Task<LerUsuarioDto> AtualizarAsync(
@@ -71,20 +71,21 @@ public class UsuarioService
         if (id == usuarioLogadoId && dto.TipoUsuarioId != usuario.TipoUsuarioId)
             throw new DomainException("Você não pode alterar o seu próprio tipo de usuário.");
         
-        var email = Normalizar(dto.Email);
-        if (email != usuario.Email && await _repository.EmailExisteAsync(email, id, ct))
-            throw new DomainException("E-mail já cadastrado.");
+        // E-mail não é mais alterado aqui: o único caminho é PUT /api/usuarios/{id}/email.
+        // Se o front ainda mandar um e-mail diferente do atual, falha com mensagem clara
+        // (em vez de ignorar em silêncio e parecer que salvou).
+        if (!string.IsNullOrWhiteSpace(dto.Email) && Normalizar(dto.Email) != usuario.Email)
+            throw new DomainException("Para trocar o e-mail use PUT /api/usuarios/{id}/email.");
 
         if (dto.TipoUsuarioId != usuario.TipoUsuarioId && await _loja.UsuarioVinculadoAsync(id, ct))
             throw new DomainException.ConflitoException("O usuário é responsável por uma loja ativa e não pode mudar de tipo.");
         
         usuario.AlterarNome(dto.NomeUsuario);
-        usuario.AlterarEmail(email);
         usuario.AlterarTipoUsuario(dto.TipoUsuarioId);
 
         await _repository.SalvarAsync(ct);
 
-        return Mapear(usuario);
+        return await ComLojasAsync(usuario, ct);
     }
 
     public async Task<LerUsuarioDto> CorrigirEmailAsync(Guid id, CorrigirEmailDto dto, Guid adminId,
@@ -106,7 +107,7 @@ public class UsuarioService
             _logger.LogInformation("Admin {Admin} corrigiu o e-mail do usuário {Id} de {Antigo} para {Novo}.",
                 adminId, id, anterior, email);
 
-            return Mapear(usuario);
+            return await ComLojasAsync(usuario, ct);
         }
 
     public async Task DesativarAsync(Guid id, Guid usuarioLogadoId, CancellationToken ct)
@@ -150,6 +151,59 @@ public class UsuarioService
     }
 
 
+    // ---------- Autoatendimento: nome e e-mail do próprio usuário, sempre com a senha atual ----------
+
+    public async Task<LerUsuarioDto> AlterarMeuNomeAsync(
+        Guid usuarioLogadoId, AlterarMeuNomeDto dto, CancellationToken ct)
+    {
+        var usuario = await ObterOuFalharAsync(usuarioLogadoId, ct);
+        ConferirSenhaAtual(usuario, dto.SenhaAtual);
+
+        var novoNome = dto.NovoNome.Trim();
+        if (novoNome == usuario.NomeUsuario)
+            throw new DomainException("O novo nome é igual ao atual.");
+
+        usuario.AlterarNome(novoNome);
+        await _repository.SalvarAsync(ct);
+
+        _logger.LogInformation("Usuário {Id} alterou o próprio nome.", usuarioLogadoId);
+
+        return await ComLojasAsync(usuario, ct);
+    }
+
+    public async Task<LerUsuarioDto> AlterarMeuEmailAsync(
+        Guid usuarioLogadoId, AlterarMeuEmailDto dto, CancellationToken ct)
+    {
+        var usuario = await ObterOuFalharAsync(usuarioLogadoId, ct);
+
+        // A senha vem ANTES de qualquer checagem de e-mail: quem não sabe a senha não descobre
+        // quais e-mails já estão cadastrados.
+        ConferirSenhaAtual(usuario, dto.SenhaAtual);
+
+        var email = Normalizar(dto.NovoEmail);
+
+        if (email == usuario.Email)
+            throw new DomainException("O novo e-mail é igual ao atual.");
+
+        if (await _repository.EmailExisteAsync(email, usuarioLogadoId, ct))
+            throw new DomainException("E-mail já cadastrado.");
+
+        var anterior = usuario.Email;
+        usuario.AlterarEmail(email);
+        await _repository.SalvarAsync(ct);
+
+        _logger.LogInformation("Usuário {Id} alterou o próprio e-mail de {Antigo} para {Novo}.",
+            usuarioLogadoId, anterior, email);
+
+        return await ComLojasAsync(usuario, ct);
+    }
+
+    private void ConferirSenhaAtual(Usuario usuario, string senhaAtual)
+    {
+        if (!_hasher.Validar(usuario.HashSenha, senhaAtual))
+            throw new DomainException("Senha atual incorreta.");
+    }
+
     private async Task<Usuario> ObterOuFalharAsync(Guid id, CancellationToken ct) =>
         await _repository.ObterPorIdAsync(id, ct)
         ?? throw new DomainException("Usuário não encontrado.");
@@ -160,6 +214,33 @@ public class UsuarioService
     {
         if (!Enum.IsDefined((TipoUsuarioEnum)tipoUsuarioId))
             throw new DomainException("Tipo de usuário inválido.");
+    }
+
+    private async Task<LerUsuarioDto> ComLojasAsync(Usuario usuario, CancellationToken ct) =>
+        (await MapearComLojasAsync([usuario], ct))[0];
+
+    // Uma única consulta de lojas para todos os usuários da página.
+    private async Task<List<LerUsuarioDto>> MapearComLojasAsync(
+        IReadOnlyList<Usuario> usuarios, CancellationToken ct)
+    {
+        var dtos = usuarios.Select(Mapear).ToList();
+        var lojas = await _loja.ListarAtivasPorUsuariosAsync(
+            usuarios.Select(u => u.UsuarioId).ToList(), ct);
+
+        foreach (var dto in dtos)
+        {
+            dto.Lojas = lojas
+                .Where(l => l.AuditorUsuarioId == dto.UsuarioId || l.GerenteUsuarioId == dto.UsuarioId)
+                .Select(l => new LojaVinculadaDto
+                {
+                    LojaId = l.LojaId,
+                    RazaoSocial = l.RazaoSocial,
+                    Cnpj = l.Cnpj
+                })
+                .ToList();
+        }
+
+        return dtos;
     }
 
     private static LerUsuarioDto Mapear(Usuario u) => new()

@@ -1042,7 +1042,7 @@
           "buildTransitive/net6.0/_._": {}
         }
       },
-      "System.Security.Cryptography.Pkcs/10.0.0": {
+      "System.Security.Cryptography.Pkcs/10.0.13": {
         "type": "package",
         "compile": {
           "lib/net10.0/System.Security.Cryptography.Pkcs.dll": {
@@ -1186,7 +1186,7 @@
           "Microsoft.EntityFrameworkCore": "10.0.0",
           "Microsoft.EntityFrameworkCore.SqlServer": "10.0.0",
           "Swashbuckle.AspNetCore.SwaggerUI": "11.0.0",
-          "System.Security.Cryptography.Pkcs": "10.0.0"
+          "System.Security.Cryptography.Pkcs": "10.0.13"
         },
         "compile": {
           "bin/placeholder/SurveillanceAPI.dll": {}
@@ -2655,10 +2655,10 @@
         "useSharedDesignerContext.txt"
       ]
     },
-    "System.Security.Cryptography.Pkcs/10.0.0": {
-      "sha512": "UPWqLSygJlFerRi9XNIuM0a1VC8gHUIufyP24xQ0sc+XimqUAEcjpOz9DhKpyDjH+5B/wO3RpC0KpkEeDj/ddg==",
+    "System.Security.Cryptography.Pkcs/10.0.13": {
+      "sha512": "a+EovgC1fBnwdlQ6cn3j4JFBfKqiFaFvoAhjisOoSvazLAcIznaBzPQP0oYnvccmeXfqUH1KebVZOxSeH6rMaw==",
       "type": "package",
-      "path": "system.security.cryptography.pkcs/10.0.0",
+      "path": "system.security.cryptography.pkcs/10.0.13",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -2686,7 +2686,7 @@
         "runtimes/win/lib/net8.0/System.Security.Cryptography.Pkcs.xml",
         "runtimes/win/lib/net9.0/System.Security.Cryptography.Pkcs.dll",
         "runtimes/win/lib/net9.0/System.Security.Cryptography.Pkcs.xml",
-        "system.security.cryptography.pkcs.10.0.0.nupkg.sha512",
+        "system.security.cryptography.pkcs.10.0.13.nupkg.sha512",
         "system.security.cryptography.pkcs.nuspec",
         "useSharedDesignerContext.txt"
       ]
@@ -2875,30 +2875,29 @@
     "net10.0": [
       "Microsoft.NET.Test.Sdk >= 17.14.1",
       "SurveillanceAPI >= 1.0.0",
-      "System.Security.Cryptography.Pkcs >= 10.0.0",
       "coverlet.collector >= 6.0.4",
       "xunit >= 2.9.3",
       "xunit.runner.visualstudio >= 3.1.4"
     ]
   },
   "packageFolders": {
-    "C:\\Users\\47258134867\\.nuget\\packages\\": {},
+    "C:\\Users\\23971603823\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\47258134867\\Desktop\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
+      "projectUniqueName": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
       "projectName": "SurveillanceAPI.Test",
-      "projectPath": "C:\\Users\\47258134867\\Desktop\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
-      "packagesPath": "C:\\Users\\47258134867\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\47258134867\\Desktop\\Back-Surveillance\\SurveillanceAPI.Test\\obj\\",
+      "projectPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\SurveillanceAPI.Test.csproj",
+      "packagesPath": "C:\\Users\\23971603823\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI.Test\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\47258134867\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\23971603823\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -2914,8 +2913,8 @@
           "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "C:\\Users\\47258134867\\Desktop\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj": {
-              "projectPath": "C:\\Users\\47258134867\\Desktop\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj"
+            "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj": {
+              "projectPath": "C:\\Users\\23971603823\\Desktop\\Surveillance\\Back-Surveillance\\SurveillanceAPI\\SurveillanceAPI.csproj"
             }
           }
         }
@@ -2930,7 +2929,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "11.0.100"
+      "SdkAnalysisLevel": "10.0.400"
     },
     "frameworks": {
       "net10.0": {
@@ -2940,10 +2939,6 @@
           "Microsoft.NET.Test.Sdk": {
             "target": "Package",
             "version": "[17.14.1, )"
-          },
-          "System.Security.Cryptography.Pkcs": {
-            "target": "Package",
-            "version": "[10.0.0, )"
           },
           "coverlet.collector": {
             "target": "Package",
@@ -2974,7 +2969,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
@@ -3251,27 +3246,5 @@
         }
       }
     }
-  },
-  "logs": [
-    {
-      "code": "NU1902",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "O pacote 'System.Security.Cryptography.Pkcs' 10.0.0 tem uma moderado vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-2fmv-rv2c-59x7",
-      "libraryId": "System.Security.Cryptography.Pkcs",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    },
-    {
-      "code": "NU1903",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "O pacote 'System.Security.Cryptography.Pkcs' 10.0.0 tem uma alta vulnerabilidade de gravidade conhecida, https://github.com/advisories/GHSA-846f-f764-76mx",
-      "libraryId": "System.Security.Cryptography.Pkcs",
-      "targetGraphs": [
-        "net10.0"
-      ]
-    }
-  ]
+  }
 }
