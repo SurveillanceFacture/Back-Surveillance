@@ -2,7 +2,6 @@ using System.Security.Claims;
 using System.Text;
 using SurveillanceAPI.Services.Engine;
 using System.Threading.RateLimiting;
-using SurveillanceAPI.Services.Engine;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -36,7 +35,6 @@ if (usarForwardedHeaders)
     {
         o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         o.ForwardLimit = 1;
-        o.KnownNetworks.Clear();
         o.KnownProxies.Clear();
     });
 }
@@ -113,11 +111,13 @@ builder.Services.AddScoped<IConciliacaoRegra, NcmRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, UnidadeMedidaRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CfopRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CodigoProdutoRegra>();
+builder.Services.AddScoped<IConciliacaoRepository, ConciliacaoRepository>();
 
 
 builder.Services.AddScoped<ConciliacaoEngine>();
 builder.Services.AddScoped<CalculadoraImpactoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddScoped<ConciliacaoService>();
 builder.Services.AddProblemDetails();
 
 
