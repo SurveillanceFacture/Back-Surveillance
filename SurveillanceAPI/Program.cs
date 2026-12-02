@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using SurveillanceAPI.Services.Engine;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -11,16 +12,16 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SurveillanceAPI.Applications.Authentication;
 using SurveillanceAPI.Applications.Service;
+using SurveillanceAPI.Infraestructure.OpenApi;
 using SurveillanceAPI.Domains;
 using SurveillanceAPI.Infraestructure.Persistence;
 using SurveillanceAPI.Infraestructure.Persistence.Repositories;
+using SurveillanceAPI.Infrastructure.ExceptionHandling;
 using SurveillanceAPI.Inteface;
 using SurveillanceAPI.Interface;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
+using SurveillanceAPI.Services.Impacto;
 using SurveillanceAPI.Services.Regras;
-using SurveillanceAPI.Infraestructure.OpenApi;
-using SurveillanceAPI.Infrastructure.ExceptionHandling;
 using SurveillanceAPI.Infrastructure.Persistence.Repository;
 using SurveillanceAPI.Services.Email;
 using SurveillanceAPI.Applications.Correcao;
@@ -111,7 +112,13 @@ builder.Services.AddScoped<LojaService>();
 builder.Services.AddScoped<IConciliacaoRegra, ValorUnitarioRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, QuantidadeRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, NcmRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, UnidadeMedidaRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, CfopRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, CodigoProdutoRegra>();
+
+
 builder.Services.AddScoped<ConciliacaoEngine>();
+builder.Services.AddScoped<CalculadoraImpactoService>();
 
 // ---- IA (Groq) e correção autorizada ----
 builder.Services

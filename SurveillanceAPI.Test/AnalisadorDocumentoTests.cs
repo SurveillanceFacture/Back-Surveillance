@@ -5,6 +5,7 @@ using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Interfaces;
 using SurveillanceAPI.Services.Engine;
+using SurveillanceAPI.Services.Impacto;
 using SurveillanceAPI.Services.Regras;
 using Xunit;
 
@@ -19,10 +20,10 @@ public class AnalisadorDocumentoTests
     // ---------- helpers ----------
 
     private static AnalisadorDocumento Novo() =>
-        new(new ConciliacaoEngine(new IConciliacaoRegra[]
-        {
-            new ValorUnitarioRegra(), new QuantidadeRegra(), new NcmRegra()
-        }));
+    new(new ConciliacaoEngine(new IConciliacaoRegra[]
+    {
+        new ValorUnitarioRegra(), new QuantidadeRegra(), new NcmRegra()
+    }, new CalculadoraImpactoService()));
 
     private static ItemNotaFiscalDto ItemXml(
         string ean = Ean, string ncm = "22021000", decimal qtd = 10m, decimal vu = 10m, decimal total = 100m, int n = 1) =>
@@ -53,13 +54,14 @@ public class AnalisadorDocumentoTests
     }
 
     [Fact]
-    public void Diferenca_de_exatamente_um_centavo_na_quantidade_e_tolerada()
+    public void Diferenca_de_exatamente_um_centavo_na_quantidade_gera_divergencia()
     {
         var r = Novo().Analisar(
             Nota(ItemXml(qtd: 10.01m, total: 100.10m)),
             Erp(Lanc("L1", Chave, ItemErp(qtd: 10m))));
 
-        Assert.Empty(r.Divergencias);
+        var div = Assert.Single(r.Divergencias);
+        Assert.Equal("Quantidade", div.Divergencia.CampoComparado);
     }
 
     // ---------- correção proposta ----------

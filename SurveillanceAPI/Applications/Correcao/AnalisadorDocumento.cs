@@ -66,7 +66,7 @@ public sealed class AnalisadorDocumento
             }
         }
 
-        var divergencias = _engine.Conciliar(Guid.Empty, nota.Itens, itensErp.Select(x => x.Item).ToList());
+        var divergencias = _engine.Conciliar(1L, nota.Itens, itensErp.Select(x => x.Item).ToList());
 
         var candidatas = divergencias
             .Select(d => Preparar(d, nota, itensErp, idsRepetidos))
