@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SurveillanceAPI.Test")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+7e5a002b9a4d99fed7159bfd70bb9f11c4e1155f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a3609a64f950b46b87beea971020e6ac2c194c12")]
 [assembly: System.Reflection.AssemblyProductAttribute("SurveillanceAPI.Test")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SurveillanceAPI.Test")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

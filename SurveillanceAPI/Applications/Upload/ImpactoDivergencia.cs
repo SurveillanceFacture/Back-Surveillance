@@ -6,21 +6,19 @@ using SurveillanceAPI.Services.Engine;
 
 namespace SurveillanceAPI.Applications.Upload;
 
-// Calcula o impacto (R$ e unidades) de cada divergência a partir dos números que o motor já produziu.
-// Tudo em módulo: o sinal (a mais ou a menos) já está descrito na transcrição.
+
 public static class ImpactoDivergencia
 {
     public static decimal Arredondar(decimal valor) => Math.Round(valor, 2, MidpointRounding.AwayFromZero);
 
-    // As regras do motor emitem números em InvariantCulture.
+    
     public static decimal? Ler(string? texto) =>
         decimal.TryParse(texto, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint,
             CultureInfo.InvariantCulture, out var valor)
             ? valor
             : null;
 
-    // notaNormalizada = a nota já convertida para UN (mesma base dos valores que o motor comparou).
-    // lancamento = o lançamento do ERP já normalizado (com EAN do catálogo) que foi conferido.
+    
     public static AnaliseDocumento Preencher(
         AnaliseDocumento analise, NotaFiscalDto notaNormalizada, LancamentoMovimentacaoDto? lancamento)
     {
