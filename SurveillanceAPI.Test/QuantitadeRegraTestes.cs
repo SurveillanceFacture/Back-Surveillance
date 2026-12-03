@@ -3,6 +3,7 @@ using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Services.Regras;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 
 namespace SurveillanceAPI.Test
@@ -21,8 +22,8 @@ namespace SurveillanceAPI.Test
           var resultado = _regra.Validar(1, itemXml, itemErp);
 
             Assert.NotNull(resultado);
-            Assert.Equal(itemXml.Quantidade.ToString(), resultado.ValorXML);
-            Assert.Equal(itemErp.Quantidade.ToString(), resultado.ValorERP);
+            Assert.Equal(itemXml.Quantidade.ToString(CultureInfo.InvariantCulture), resultado.ValorXML);
+            Assert.Equal(itemErp.Quantidade.ToString(CultureInfo.InvariantCulture), resultado.ValorERP);
 
         }
 

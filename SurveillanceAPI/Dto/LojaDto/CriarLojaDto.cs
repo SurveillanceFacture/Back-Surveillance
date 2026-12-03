@@ -18,4 +18,13 @@ public class CriarLojaDto
 
     [Required(ErrorMessage = "O gerente é obrigatório.")]
     public Guid? GerenteUsuarioId { get; init; }
+    
+    [StringLength(100)]
+    public string? Rede { get; init; }
+
+    [StringLength(100)]
+    public string? Cidade { get; init; }
+
+    [StringLength(2)]
+    public string? Uf { get; init; }
 }

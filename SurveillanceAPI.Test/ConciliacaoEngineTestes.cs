@@ -95,7 +95,7 @@ namespace SurveillanceAPI.Test
 
             var divergencia = Assert.Single(resultado);
             Assert.Equal(comparacaoId, divergencia.ComparacaoId);
-            Assert.Equal("ItemSemNotaFiscal", divergencia.TipoDivergencia);
+            Assert.Equal(ConciliacaoEngine.TipoItemSomenteNoErp, divergencia.TipoDivergencia);
             Assert.Equal("Critica", divergencia.Gravidade);
         }
 
