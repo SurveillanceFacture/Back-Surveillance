@@ -1,4 +1,5 @@
-﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
+﻿using SurveillanceAPI.Domains;
+using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
 

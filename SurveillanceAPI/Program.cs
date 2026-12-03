@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json.Serialization;
 using SurveillanceAPI.Services.Engine;
 using System.Threading.RateLimiting;
-using SurveillanceAPI.Services.Engine;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
@@ -24,11 +24,13 @@ using SurveillanceAPI.Services.Impacto;
 using SurveillanceAPI.Services.Regras;
 using SurveillanceAPI.Infrastructure.Persistence.Repository;
 using SurveillanceAPI.Services.Email;
+using SurveillanceAPI.Applications.Correcao;
+using SurveillanceAPI.Applications.Transcricao;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Em hospedagem na nuvem a API fica atrás de proxy/load balancer. Sem isto, RemoteIpAddress é o IP do proxy
-// e o rate limit passa a valer para TODOS os usuários juntos. Só habilite se a API NÃO for exposta direto à internet.
+
 var usarForwardedHeaders = builder.Configuration.GetValue<bool>("ForwardedHeaders:Habilitado");
 if (usarForwardedHeaders)
 {
@@ -36,7 +38,6 @@ if (usarForwardedHeaders)
     {
         o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         o.ForwardLimit = 1;
-        o.KnownNetworks.Clear();
         o.KnownProxies.Clear();
     });
 }
@@ -113,15 +114,46 @@ builder.Services.AddScoped<IConciliacaoRegra, NcmRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, UnidadeMedidaRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CfopRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, CodigoProdutoRegra>();
+builder.Services.AddScoped<IConciliacaoRepository, ConciliacaoRepository>();
 
 
 builder.Services.AddScoped<ConciliacaoEngine>();
 builder.Services.AddScoped<CalculadoraImpactoService>();
+
+// ---- IA (Groq) e correção autorizada ----
+builder.Services
+    .AddOptions<GroqOptions>()
+    .Bind(builder.Configuration.GetSection(GroqOptions.SectionName))
+    .PostConfigure(o =>
+    {
+        // Recomendado: user-secrets (Groq:ApiKey). A variável antiga continua valendo.
+        if (string.IsNullOrWhiteSpace(o.ApiKey))
+            o.ApiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY") ?? string.Empty;
+    })
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+builder.Services.AddHttpClient<IGroqChatClient, GroqChatClient>((sp, client) =>
+{
+    var o = sp.GetRequiredService<IOptions<GroqOptions>>().Value;
+    client.BaseAddress = new Uri(o.BaseUrl.EndsWith('/') ? o.BaseUrl : o.BaseUrl + "/");
+    client.Timeout = TimeSpan.FromSeconds(o.TimeoutSegundos);
+});
+
+builder.Services.AddScoped<ITranscritorDivergencias, TranscritorDivergencias>();
+builder.Services.AddScoped<AnalisadorDocumento>();
+builder.Services.AddScoped<CorrecaoService>();
+builder.Services.AddScoped<DivergenciaService>();
+builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<DiagnosticoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddScoped<ConciliacaoService>();
 builder.Services.AddProblemDetails();
 
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var origens = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
 if (!builder.Environment.IsDevelopment() && origens.Length == 0)
@@ -142,11 +174,32 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    
+    o.OnRejected = async (ctx, ct) =>
+    {
+        if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry))
+            ctx.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retry.TotalSeconds)).ToString();
 
-    // Uma política por endpoint: cada uma tem o seu próprio balde por IP.
+        await ctx.HttpContext.Response.WriteAsJsonAsync(
+            new ProblemDetails
+            {
+                Status = StatusCodes.Status429TooManyRequests,
+                Title = "Muitas requisições",
+                Detail = "Você fez muitas requisições em pouco tempo. Tente novamente em instantes."
+            },
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: ct);
+    };
     AdicionarPoliticaPorIp(o, "login", permitir: 5, janela: TimeSpan.FromMinutes(1));
     AdicionarPoliticaPorIp(o, "esqueci-senha", permitir: 3, janela: TimeSpan.FromMinutes(10));
     AdicionarPoliticaPorIp(o, "redefinir-senha", permitir: 10, janela: TimeSpan.FromMinutes(10));
+    AdicionarPoliticaPorUsuario(o, "conciliacao", permitir: 30, janela: TimeSpan.FromMinutes(1));
+    AdicionarPoliticaPorUsuario(o, "ia", permitir: 10, janela: TimeSpan.FromMinutes(1));
+    o.AddPolicy("perfil", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "anon",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
+    AdicionarPoliticaPorUsuario(o, "admin", permitir: 30, janela: TimeSpan.FromMinutes(1));
 });
 
 var app = builder.Build();
@@ -210,21 +263,27 @@ static void AdicionarPoliticaPorIp(RateLimiterOptions o, string nome, int permit
             Window = janela
         }));
 
-// Tokens emitidos antes da última troca de senha deixam de valer.
+
 static bool SenhaAlteradaDepoisDoToken(Usuario u, DateTime? emitidoEm)
 {
     if (u.SenhaAlteradaEm is not { } alteradaEm)
         return false;
 
-    // Sem 'iat' não há como provar que o token é posterior à troca: nega.
+    
     if (emitidoEm is null)
         return true;
 
-    // O 'iat' tem precisão de segundos; trunca a data da troca para não derrubar
-    // um token emitido no mesmo segundo, logo depois da troca.
+   
     var limite = alteradaEm.Ticks - alteradaEm.Ticks % TimeSpan.TicksPerSecond;
     return emitidoEm.Value.Ticks < limite;
 }
+
+static void AdicionarPoliticaPorUsuario(RateLimiterOptions o, string nome, int permitir, TimeSpan janela) =>
+    o.AddPolicy(nome, ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? ctx.Connection.RemoteIpAddress?.ToString()
+            ?? "anon",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = permitir, Window = janela }));
 
 static bool RotaPermitidaComSenhaPendente(HttpRequest r)
 {

@@ -4,7 +4,7 @@ namespace SurveillanceAPI.Domains;
 
 public class Divergencia
 {
-    public Guid DivergenciaId { get; private set; }
+    public long DivergenciaId { get; private set; }
     public long ComparacaoId { get; private set; }
     public int? NumeroItem { get; private set; }
     public string? CodigoProduto { get; private set; }
@@ -22,6 +22,10 @@ public class Divergencia
     public Guid? ResolvidoPorUsuarioId { get; private set; }
     public DateTime? DataResolucao { get; private set; }
     public string? Observacao { get; private set; }
+    public string? Cfop { get; private set; }
+    public string? Transcricao { get; private set; }
+    public bool TranscricaoGeradaPorIa { get; private set; }
+    public string? MotivoSemCorrecao { get; private set; }
 
     public Comparacao Comparacao { get; private set; } = null!;
     public Usuario? ResolvidoPorUsuario { get; private set; }
@@ -55,7 +59,7 @@ public class Divergencia
         if (!Enum.IsDefined(gravidade))
             throw new DomainException("Gravidade inválida.");
 
-        DivergenciaId = Guid.NewGuid();
+        DivergenciaId = 1L;
         ComparacaoId = comparacaoId;
         TipoDivergencia = tipoDivergencia.Trim();
         CampoComparado = campo.Trim();
@@ -66,6 +70,29 @@ public class Divergencia
         NumeroItem = numeroItem;
         CodigoProduto = Truncar(codigoProduto);
         Ean = Truncar(ean);
+        Status = StatusDivergencia.Aberta;
+        DataDeteccao = DateTime.UtcNow;
+    }
+
+    // Usado pela análise de documento: guarda também o item, o EAN e o valor do ERP.
+    internal Divergencia(int numeroItem, string? codigoProduto, string? ean, string campo,
+                         string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
+                         string? cfop = null,
+                         string? transcricao = null, bool transcricaoGeradaPorIa = false,
+                         string? motivoSemCorrecao = null)
+        : this()
+    {
+        CampoComparado = campo;
+        ValorXml = Truncar(valorXml);
+        ValorJson = Truncar(valorErp);
+        Gravidade = gravidade;
+        Cfop = string.IsNullOrWhiteSpace(cfop) ? null : cfop.Trim();
+        Transcricao = transcricao is { Length: > 4000 } ? transcricao[..4000] : transcricao;
+        TranscricaoGeradaPorIa = transcricaoGeradaPorIa;
+        MotivoSemCorrecao = string.IsNullOrWhiteSpace(motivoSemCorrecao) ? null : motivoSemCorrecao.Trim();
+        NumeroItem = numeroItem;
+        CodigoProduto = codigoProduto?.Trim();
+        Ean = ean?.Trim();
         Status = StatusDivergencia.Aberta;
         DataDeteccao = DateTime.UtcNow;
     }
@@ -85,6 +112,26 @@ public class Divergencia
             throw new DomainException("Usuário inválido.");
 
         RegistrarMudanca(StatusDivergencia.EmAnalise, usuarioId, null);
+    }
+    
+    public void MarcarCorrecaoGerada(Guid usuarioId, string? observacao = null)
+    {
+        if (Status is not (StatusDivergencia.Aberta or StatusDivergencia.EmAnalise))
+            throw new DomainException("Só divergências abertas ou em análise podem ter correção gerada.");
+        if (usuarioId == Guid.Empty)
+            throw new DomainException("Usuário inválido.");
+
+        RegistrarMudanca(StatusDivergencia.CorrecaoGerada, usuarioId, observacao);
+    }
+
+    public void Reabrir(Guid usuarioId, string? observacao = null)
+    {
+        if (Status != StatusDivergencia.CorrecaoGerada)
+            throw new DomainException("Só divergências com correção gerada podem ser reabertas.");
+        if (usuarioId == Guid.Empty)
+            throw new DomainException("Usuário inválido.");
+
+        RegistrarMudanca(StatusDivergencia.Aberta, usuarioId, observacao);
     }
 
     public void Resolver(Guid usuarioId, string? observacao = null) =>

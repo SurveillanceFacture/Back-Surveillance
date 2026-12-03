@@ -10,4 +10,15 @@ public class LerUsuarioDto
     public bool Status { get; init; }
     public DateTime? DataCriacao { get; init; }
     public DateTime? UltimoAcesso {get; init; }
+
+    // Coluna "Empresa" da lista de representantes.
+    // Auditor: todas as lojas ativas pelas quais é responsável. Gerente: no máximo uma. Administrador: vazio.
+    public IReadOnlyList<LojaVinculadaDto> Lojas { get; set; } = [];
+}
+
+public class LojaVinculadaDto
+{
+    public Guid LojaId { get; init; }
+    public string RazaoSocial { get; init; } = null!;
+    public string Cnpj { get; init; } = null!;
 }
