@@ -30,6 +30,7 @@ using Microsoft.Extensions.Options;
 using SurveillanceAPI.Applications.Catalogo;
 using SurveillanceAPI.Applications.Estoque;
 using SurveillanceAPI.Applications.Ranking;
+using SurveillanceAPI.Applications.Resumo;
 using SurveillanceAPI.Applications.Upload;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -151,6 +152,7 @@ builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DiagnosticoService>();
 builder.Services.AddScoped<FechamentoService>();
 builder.Services.AddScoped<LeitorErp>();
+builder.Services.AddScoped<ResumoPeriodoService>();
 builder.Services.AddScoped<RankingService>();
 builder.Services.AddScoped<EstoqueService>();
 builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
