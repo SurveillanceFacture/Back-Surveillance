@@ -22,6 +22,8 @@ bld/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+TestResults/
+coveragereport/
 bin/
 obj/
 
@@ -49,6 +51,7 @@ ScaffoldingReadMe.txt
 .vs/
 *.user
 *.suo
+*.DotSettings.user
 
 # Others
 ~$*
