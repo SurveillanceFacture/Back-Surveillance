@@ -33,10 +33,26 @@ public static class DbSeeder
             return;
         }
 
+        if (await db.Usuarios.AnyAsync(u => u.TipoUsuarioId == (int)TipoUsuarioEnum.Administrador))
+        {
+            logger.LogInformation("Seed do administrador ignorado: já existe um administrador.");
+            return;
+        }
+
+
+        if (await db.Usuarios.AnyAsync(u => u.TipoUsuarioId == (int)TipoUsuarioEnum.Administrador))
+        {
+            logger.LogInformation("Seed do administrador ignorado: já existe um administrador.");
+            return;
+        }
+
         var emailNormalizado = email.Trim().ToLowerInvariant();
 
         if (await db.Usuarios.AnyAsync(u => u.Email == emailNormalizado))
+        {
+            logger.LogWarning("Seed ignorado: o e-mail {Email} já pertence a um usuário que não é administrador.", emailNormalizado);
             return;
+        }
 
         var admin = new Usuario(
             config["Seed:AdminNome"] ?? "Administrador",
