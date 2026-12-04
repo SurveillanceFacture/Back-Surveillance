@@ -7,7 +7,9 @@ namespace SurveillanceAPI.Dto.ApiUpload.ERP
         [JsonPropertyName("chave")]
         public string Chave { get; init; } = string.Empty;
 
+        // O ERP real manda o modelo como texto ("65"); aceita número e texto.
         [JsonPropertyName("modelo")]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public int Modelo { get; init; }
 
         [JsonPropertyName("serie")]

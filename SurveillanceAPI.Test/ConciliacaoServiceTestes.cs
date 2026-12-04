@@ -1,12 +1,13 @@
 ﻿using SurveillanceAPI.Applications.Service;
+using SurveillanceAPI.Core.Engine;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.ApiUpload.Conciliacao;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Interface;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
 using SurveillanceAPI.Services.Impacto;
 using Xunit;
 

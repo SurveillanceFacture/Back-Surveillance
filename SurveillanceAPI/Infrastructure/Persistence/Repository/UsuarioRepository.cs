@@ -69,6 +69,13 @@ public class UsuarioRepository : IUsuarioRepository
 
     public void Adicionar(Usuario usuario) => _db.Usuarios.Add(usuario);
 
+    public Task<UsuarioFoto?> ObterFotoAsync(Guid usuarioId, CancellationToken ct) =>
+        _db.UsuarioFotos.FirstOrDefaultAsync(f => f.UsuarioId == usuarioId, ct);
+
+    public void AdicionarFoto(UsuarioFoto foto) => _db.UsuarioFotos.Add(foto);
+
+    public void RemoverFoto(UsuarioFoto foto) => _db.UsuarioFotos.Remove(foto);
+
     public async Task SalvarAsync(CancellationToken ct)
     {
         try

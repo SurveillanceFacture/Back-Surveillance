@@ -1,9 +1,9 @@
-﻿using SurveillanceAPI.Domains;
+﻿using SurveillanceAPI.Core.Engine;
+using SurveillanceAPI.Domains;
 using SurveillanceAPI.Dto.ApiUpload.Conciliacao;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Interface;
-using SurveillanceAPI.Services.Engine;
 
 namespace SurveillanceAPI.Applications.Service;
 
@@ -47,7 +47,7 @@ public class ConciliacaoService
                 ean: dto.Ean);
 
             var divergenciaCriada = comparacao.Divergencias.Last();
-            divergenciaCriada.PreencherAnaliseIA(dto.Descricao, dto.AcaoRecomendada);
+            divergenciaCriada.RegistrarDiagnostico(dto.Descricao, dto.AcaoRecomendada);
         }
 
         await _repository.SalvarAsync(ct);
@@ -74,7 +74,7 @@ public class ConciliacaoService
             CampoComparado = d.CampoComparado ?? string.Empty,
             ValorXML = d.ValorXml,
             ValorERP = d.ValorJson,
-            ImpactoFinanceiro = d.ImpactoFinanceiro,
+            ImpactoFinanceiro = d.ImpactoFinanceiro??0m,
             Gravidade = d.Gravidade.ToString(),
             Descricao = d.Descricao!,
             AcaoRecomendada = d.AcaoRecomendada!

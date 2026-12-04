@@ -1,6 +1,6 @@
 ﻿using SurveillanceAPI.Exceptions;
 
-namespace SurveillanceAPI.Domains;
+namespace SurveillanceAPI.Domains.Entities;
 
 public class Divergencia
 {
@@ -13,7 +13,7 @@ public class Divergencia
     public string? CampoComparado { get; private set; }
     public string? ValorXml { get; private set; }
     public string? ValorJson { get; private set; }
-    public decimal ImpactoFinanceiro { get; private set; }
+    public decimal ?ImpactoFinanceiro { get; private set; }
     public GravidadeDivergencia Gravidade { get; private set; }
     public StatusDivergencia Status { get; private set; }
     public string? Descricao { get; private set; }
@@ -26,6 +26,9 @@ public class Divergencia
     public string? Transcricao { get; private set; }
     public bool TranscricaoGeradaPorIa { get; private set; }
     public string? MotivoSemCorrecao { get; private set; }
+    public string? Tipo { get; private set; }
+    public decimal? ImpactoUnidades { get; private set; }
+    public string? PorQueImporta { get; private set; }
 
     public Comparacao Comparacao { get; private set; } = null!;
     public Usuario? ResolvidoPorUsuario { get; private set; }
@@ -79,9 +82,13 @@ public class Divergencia
                          string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
                          string? cfop = null,
                          string? transcricao = null, bool transcricaoGeradaPorIa = false,
-                         string? motivoSemCorrecao = null)
+                         string? motivoSemCorrecao = null,
+                         string? tipo = null, decimal? impactoFinanceiro = null, decimal? impactoUnidades = null,
+                         string? porQueImporta = null)
         : this()
     {
+        Status = StatusDivergencia.Aberta;   
+        DataDeteccao = DateTime.UtcNow;
         CampoComparado = campo;
         ValorXml = Truncar(valorXml);
         ValorJson = Truncar(valorErp);
@@ -93,14 +100,11 @@ public class Divergencia
         NumeroItem = numeroItem;
         CodigoProduto = codigoProduto?.Trim();
         Ean = ean?.Trim();
-        Status = StatusDivergencia.Aberta;
-        DataDeteccao = DateTime.UtcNow;
-    }
-
-    public void PreencherAnaliseIA(string? descricao, string? acaoRecomendada)
-    {
-        Descricao = Truncar(descricao);
-        AcaoRecomendada = Truncar(acaoRecomendada);
+        ValorJson = Truncar(valorErp);
+        Tipo = tipo is { Length: > 60 } ? tipo[..60] : tipo;
+        ImpactoFinanceiro = impactoFinanceiro;
+        ImpactoUnidades = impactoUnidades;
+        PorQueImporta = porQueImporta is { Length: > 300 } ? porQueImporta[..300] : porQueImporta;
     }
 
     public void IniciarAnalise(Guid usuarioId)
@@ -164,6 +168,12 @@ public class Divergencia
     {
         _historico.Add(new HistoricoDivergencia(Status, novo, usuarioId, observacao));
         Status = novo;
+    }
+
+    public void RegistrarDiagnostico(string? descricao, string? acaoRecomendada)
+    {
+        Descricao = Truncar(descricao?.Trim());
+        AcaoRecomendada = Truncar(acaoRecomendada?.Trim());
     }
 
     private static string? Truncar(string? valor) =>

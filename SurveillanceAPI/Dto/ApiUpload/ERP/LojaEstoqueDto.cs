@@ -1,14 +1,11 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace SurveillanceAPI.Dto.ApiUpload.ERP
+namespace SurveillanceAPI.Dto.ApiUpload.ERP;
+
+public class LojaEstoqueDto
 {
-    public class LojaEstoqueDto
-    {
-        [JsonPropertyName("Loja")]
-        public string Loja { get; init; } = string.Empty;
-
-        [JsonPropertyName("itens")]
-        public List<ItemEstoqueDto> Itens { get; init; } = new();    
-
-    }
+    [JsonPropertyName("loja")]
+    public string Loja { get; init; } = string.Empty;
+    [JsonPropertyName("itens")]
+    public List<ItemEstoqueDto> Itens { get; init; } = new();
 }

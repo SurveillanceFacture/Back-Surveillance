@@ -53,6 +53,11 @@ public class ItemDiagnosticoDto
     public string? Transcricao { get; init; }
     public bool TranscricaoGeradaPorIa { get; init; }
 
+    public string? Tipo { get; init; }
+    public decimal? ImpactoFinanceiro { get; init; }
+    public decimal? ImpactoUnidades { get; init; }
+    public string? PorQueImporta { get; init; }
+
     public CorrecaoDiagnosticoDto Correcao { get; init; } = new();
 }
 

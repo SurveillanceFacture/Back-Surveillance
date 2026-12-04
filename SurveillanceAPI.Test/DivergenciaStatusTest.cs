@@ -1,4 +1,5 @@
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Exceptions;
 using Xunit;
 

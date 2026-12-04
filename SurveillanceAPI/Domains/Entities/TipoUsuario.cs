@@ -3,7 +3,6 @@
 public class TipoUsuario
 {
     public int TipoUsuarioId { get; set; }
-    public string NomeTipoUsuario { get; set; }
 
-    private TipoUsuario(){}
+    public string NomeTipoUsuario { get; set; } = string.Empty;
 }

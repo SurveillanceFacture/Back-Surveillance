@@ -1,13 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.DashboardDto;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Infraestructure.Persistence;
 
 namespace SurveillanceAPI.Applications.Service;
 
-// Indicadores do Painel Executivo. Só considera as lojas do auditor logado.
-// Fora do escopo desta versão: impacto financeiro e meta mensal.
 public class DashboardService
 {
     private readonly AppDbContext _db;
@@ -18,20 +17,19 @@ public class DashboardService
     {
         await ValidarLojaAsync(filtro.LojaId, usuarioId, ct);
 
-        var (inicio, fim) = Intervalo(filtro.Periodo);
+        var (inicio, fim, explicito) = Intervalo(filtro);
         var duracao = fim - inicio;
         var inicioAnterior = inicio - duracao;
 
         var comparacoes = Comparacoes(usuarioId, filtro.LojaId);
-        var noPeriodo = comparacoes.Where(c => c.DataComparacao >= inicio && c.DataComparacao <= fim);
+        var noPeriodo = ComparacoesNo(comparacoes, inicio, fim, explicito);
 
         var analisadas = await noPeriodo.CountAsync(ct);
         var validadas = await noPeriodo.CountAsync(c => c.Status != StatusComparacao.ComDivergencias, ct);
-        var anterior = await comparacoes.CountAsync(
-            c => c.DataComparacao >= inicioAnterior && c.DataComparacao < inicio, ct);
 
-        var divergencias = Divergencias(usuarioId, filtro.LojaId)
-            .Where(d => d.DataDeteccao >= inicio && d.DataDeteccao <= fim);
+        var anterior = await ComparacoesNo(comparacoes, inicioAnterior, inicio.AddTicks(-1), explicito).CountAsync(ct);
+
+        var divergencias = DivergenciasNo(Divergencias(usuarioId, filtro.LojaId), inicio, fim, explicito);
 
         var totalDivergencias = await divergencias.CountAsync(ct);
         var abertas = await divergencias.CountAsync(
@@ -42,7 +40,6 @@ public class DashboardService
             .Select(g => new GravidadeContagemDto { Gravidade = g.Key, Total = g.Count() })
             .ToListAsync(ct);
 
-        // Sempre devolve as 4 gravidades (mesmo zeradas), da mais grave para a menos grave.
         var gravidades = Enum.GetValues<GravidadeDivergencia>()
             .OrderByDescending(g => (int)g)
             .Select(g => new GravidadeContagemDto
@@ -53,7 +50,7 @@ public class DashboardService
             .ToList();
 
         var metaMensal = await MetaMensalAsync(usuarioId, filtro.LojaId, ct);
-        int? metaPeriodo = metaMensal is null ? null : metaMensal.Value * MesesDoPeriodo(filtro.Periodo);
+        int? metaPeriodo = metaMensal is null ? null : metaMensal.Value * MesesDoPeriodo(filtro, inicio, fim);
 
         return new DashboardResumoDto
         {
@@ -81,18 +78,28 @@ public class DashboardService
     {
         await ValidarLojaAsync(filtro.LojaId, usuarioId, ct);
 
-        var (inicio, fim) = Intervalo(filtro.Periodo);
+        var (inicio, fim, explicito) = Intervalo(filtro);
 
-        // Só as colunas necessárias; o agrupamento por mês é feito em memória.
-        var notas = await Comparacoes(usuarioId, filtro.LojaId)
-            .Where(c => c.DataComparacao >= inicio && c.DataComparacao <= fim)
-            .Select(c => new { c.DataComparacao, Validada = c.Status != StatusComparacao.ComDivergencias })
+        var notasBrutas = await ComparacoesNo(Comparacoes(usuarioId, filtro.LojaId), inicio, fim, explicito)
+            .Select(c => new
+            {
+                c.DataComparacao,
+                c.DataEmissaoNota,
+                Validada = c.Status != StatusComparacao.ComDivergencias
+            })
             .ToListAsync(ct);
 
-        var datasDivergencias = await Divergencias(usuarioId, filtro.LojaId)
-            .Where(d => d.DataDeteccao >= inicio && d.DataDeteccao <= fim)
-            .Select(d => d.DataDeteccao)
+        var notas = notasBrutas
+            .Select(n => new { Data = explicito ? n.DataEmissaoNota ?? n.DataComparacao : n.DataComparacao, n.Validada })
+            .ToList();
+
+        var divergenciasBrutas = await DivergenciasNo(Divergencias(usuarioId, filtro.LojaId), inicio, fim, explicito)
+            .Select(d => new { d.DataDeteccao, DataEmissao = d.Comparacao.DataEmissaoNota })
             .ToListAsync(ct);
+
+        var datasDivergencias = divergenciasBrutas
+            .Select(d => explicito ? d.DataEmissao ?? d.DataDeteccao : d.DataDeteccao)
+            .ToList();
 
         var metaMensal = await MetaMensalAsync(usuarioId, filtro.LojaId, ct);
         var meses = new List<EvolucaoMesDto>();
@@ -100,7 +107,7 @@ public class DashboardService
              m <= fim;
              m = m.AddMonths(1))
         {
-            var doMes = notas.Where(n => n.DataComparacao.Year == m.Year && n.DataComparacao.Month == m.Month).ToList();
+            var doMes = notas.Where(n => n.Data.Year == m.Year && n.Data.Month == m.Month).ToList();
 
             meses.Add(new EvolucaoMesDto
             {
@@ -115,14 +122,33 @@ public class DashboardService
         return new DashboardEvolucaoDto { Periodo = filtro.Periodo, Meses = meses };
     }
 
-    // ------------------------------------------------------------------ apoio
 
-    private static int MesesDoPeriodo(PeriodoDashboard periodo) => periodo switch
+    private static IQueryable<Comparacao> ComparacoesNo(
+        IQueryable<Comparacao> q, DateTime inicio, DateTime fim, bool porEmissao)
+        => porEmissao
+            ? q.Where(c => c.DataEmissaoNota != null && c.DataEmissaoNota >= inicio && c.DataEmissaoNota <= fim)
+            : q.Where(c => c.DataComparacao >= inicio && c.DataComparacao <= fim);
+
+    private static IQueryable<Divergencia> DivergenciasNo(
+        IQueryable<Divergencia> q, DateTime inicio, DateTime fim, bool porEmissao)
+        => porEmissao
+            ? q.Where(d => d.Comparacao.DataEmissaoNota != null
+                        && d.Comparacao.DataEmissaoNota >= inicio
+                        && d.Comparacao.DataEmissaoNota <= fim)
+            : q.Where(d => d.DataDeteccao >= inicio && d.DataDeteccao <= fim);
+
+    private static int MesesDoPeriodo(FiltroDashboardDto filtro, DateTime inicio, DateTime fim)
     {
-        PeriodoDashboard.Trimestre => 3,
-        PeriodoDashboard.Semestre => 6,
-        _ => 1
-    };
+        if (!string.IsNullOrEmpty(filtro.De) || !string.IsNullOrEmpty(filtro.Ate))
+            return (fim.Year - inicio.Year) * 12 + fim.Month - inicio.Month + 1;
+
+        return filtro.Periodo switch
+        {
+            PeriodoDashboard.Trimestre => 3,
+            PeriodoDashboard.Semestre => 6,
+            _ => 1
+        };
+    }
 
     // Soma das metas mensais das lojas ativas do auditor (ou só da loja filtrada). null = ninguém definiu meta.
     private async Task<int?> MetaMensalAsync(Guid usuarioId, Guid? lojaId, CancellationToken ct)
@@ -136,16 +162,36 @@ public class DashboardService
         return metas.Count == 0 ? null : metas.Sum();
     }
 
-    private static (DateTime Inicio, DateTime Fim) Intervalo(PeriodoDashboard periodo)
+    private static (DateTime Inicio, DateTime Fim, bool Explicito) Intervalo(FiltroDashboardDto filtro)
     {
-        var fim = DateTime.UtcNow;
-        var inicio = periodo switch
+        var temDe = !string.IsNullOrWhiteSpace(filtro.De);
+        var temAte = !string.IsNullOrWhiteSpace(filtro.Ate);
+
+        if (temDe || temAte)
         {
-            PeriodoDashboard.Trimestre => fim.AddMonths(-3),
-            PeriodoDashboard.Semestre => fim.AddMonths(-6),
-            _ => fim.AddDays(-30)
+            var de = ParseMes(temDe ? filtro.De! : filtro.Ate!);
+            var ate = ParseMes(temAte ? filtro.Ate! : filtro.De!);
+
+            if (de > ate) throw new DomainException("O início do período não pode ser depois do fim.");
+
+            // fim = último instante do mês final
+            return (de, ate.AddMonths(1).AddTicks(-1), true);
+        }
+
+        var agora = DateTime.UtcNow;
+        var inicio = filtro.Periodo switch
+        {
+            PeriodoDashboard.Trimestre => agora.AddMonths(-3),
+            PeriodoDashboard.Semestre => agora.AddMonths(-6),
+            _ => agora.AddDays(-30)
         };
-        return (inicio, fim);
+        return (inicio, agora, false);
+    }
+
+    private static DateTime ParseMes(string texto)
+    {
+        var p = texto.Split('-');
+        return new DateTime(int.Parse(p[0]), int.Parse(p[1]), 1, 0, 0, 0, DateTimeKind.Utc);
     }
 
     private IQueryable<Comparacao> Comparacoes(Guid usuarioId, Guid? lojaId)
@@ -160,7 +206,6 @@ public class DashboardService
         return lojaId.HasValue ? q.Where(d => d.Comparacao.LojaId == lojaId.Value) : q;
     }
 
-    // Loja que não é do auditor = "não encontrada" (não revela que existe).
     private async Task ValidarLojaAsync(Guid? lojaId, Guid usuarioId, CancellationToken ct)
     {
         if (!lojaId.HasValue) return;

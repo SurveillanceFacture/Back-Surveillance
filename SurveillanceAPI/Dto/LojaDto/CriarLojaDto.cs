@@ -27,4 +27,8 @@ public class CriarLojaDto
 
     [StringLength(2)]
     public string? Uf { get; init; }
+
+    // Código da loja no ERP (ex.: "L01"). Na atualização, nulo = não altera; texto vazio = remove.
+    [StringLength(20)]
+    public string? CodigoErp { get; init; }
 }

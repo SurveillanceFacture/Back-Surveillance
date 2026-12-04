@@ -1,9 +1,9 @@
-﻿using SurveillanceAPI.Dto.ApiUpload.ERP;
+﻿using SurveillanceAPI.Core.Engine;
+using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
 using SurveillanceAPI.Services.Impacto;
-using SurveillanceAPI.Services.Regras;
+using SurveillanceAPI.Core.Regras;
 
 namespace SurveillanceAPI.Test
 {

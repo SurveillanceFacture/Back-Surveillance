@@ -13,14 +13,16 @@ public class UsuarioService
     private readonly IHashSenha _hasher;
     private readonly ILogger<UsuarioService> _logger;
     private readonly ILojaRepository _loja;
+    private readonly ProcessadorFotoPerfil _processador;
     private static readonly TimeSpan ValidadeSenhaTemporaria = TimeSpan.FromHours(48);
 
-    public UsuarioService(IUsuarioRepository repository, IHashSenha hasher, ILogger<UsuarioService> logger, ILojaRepository loja)
+    public UsuarioService(IUsuarioRepository repository, IHashSenha hasher, ILogger<UsuarioService> logger, ILojaRepository loja, ProcessadorFotoPerfil processador)
     {
         _repository = repository;
         _hasher = hasher;
         _logger = logger;
         _loja = loja;
+        _processador = processador;
     }
 
     public async Task<LerUsuarioDto> CriarAsync(CriarUsuarioDto dto, CancellationToken ct)
@@ -242,6 +244,30 @@ public class UsuarioService
 
         return dtos;
     }
+    public async Task AlterarMinhaFotoAsync(Guid usuarioLogadoId, Stream arquivo, CancellationToken ct)
+    {
+        var usuario = await ObterOuFalharAsync(usuarioLogadoId, ct);
+        var bytes = await _processador.ProcessarAsync(arquivo, ct);
+
+        var existente = await _repository.ObterFotoAsync(usuarioLogadoId, ct);
+        if (existente is null) _repository.AdicionarFoto(new UsuarioFoto(usuarioLogadoId, bytes));
+        else existente.Substituir(bytes);
+
+        usuario.MarcarFoto();
+        await _repository.SalvarAsync(ct);
+    }
+
+    public async Task RemoverMinhaFotoAsync(Guid usuarioLogadoId, CancellationToken ct)
+    {
+        var usuario = await ObterOuFalharAsync(usuarioLogadoId, ct);
+        var existente = await _repository.ObterFotoAsync(usuarioLogadoId, ct);
+        if (existente is not null) _repository.RemoverFoto(existente);
+        usuario.LimparFoto();
+        await _repository.SalvarAsync(ct);
+    }
+
+    public Task<UsuarioFoto?> ObterFotoAsync(Guid id, CancellationToken ct) =>
+        _repository.ObterFotoAsync(id, ct);
 
     private static LerUsuarioDto Mapear(Usuario u) => new()
     {
@@ -252,6 +278,8 @@ public class UsuarioService
         TipoUsuario = u.TipoUsuario?.NomeTipoUsuario ?? ((TipoUsuarioEnum)u.TipoUsuarioId).ToString(),
         Status= u.StatusUsuario,
         DataCriacao = u.DataCriacao,
-        UltimoAcesso = u.UltimoAcesso
+        UltimoAcesso = u.UltimoAcesso,
+        FotoUrl = u.FotoAtualizadaEm is null ? null
+            : $"/api/usuarios/{u.UsuarioId}/foto?v={u.FotoAtualizadaEm.Value.Ticks}"
     };
 }

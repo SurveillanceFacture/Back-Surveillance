@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.ComparacaoDto;
 using SurveillanceAPI.Dto.CorrecaoDto;
 using SurveillanceAPI.Exceptions;
@@ -88,6 +89,10 @@ public class DiagnosticoService
             ValorErp = d.ValorJson,
             Transcricao = d.Transcricao,
             TranscricaoGeradaPorIa = d.TranscricaoGeradaPorIa,
+            Tipo = d.Tipo,
+            ImpactoFinanceiro = d.ImpactoFinanceiro,
+            ImpactoUnidades = d.ImpactoUnidades,
+            PorQueImporta = d.PorQueImporta,
             Correcao = MontarCorrecao(d, par.Proposta, par.Alteracoes, agora)
         };
     }

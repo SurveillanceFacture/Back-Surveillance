@@ -18,6 +18,7 @@ public class LojaConfiguration : IEntityTypeConfiguration<Loja>
         builder.Property(l => l.Rede).HasMaxLength(100);
         builder.Property(l => l.Cidade).HasMaxLength(100);
         builder.Property(l => l.Uf).HasMaxLength(2);
+        builder.Property(l => l.CodigoErp).HasMaxLength(20);
 
         // 1 auditor -> N lojas
         builder.HasOne(l => l.Auditor)

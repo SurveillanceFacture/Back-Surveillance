@@ -6,8 +6,19 @@ namespace SurveillanceAPI.Applications.Transcricao;
 
 public static class FatoDivergenciaFactory
 {
-    // Mesmo texto usado pelo ConciliacaoEngine para itens da nota que não existem no ERP.
     public const string TipoItemNaoLancado = "ItemNaoLancadoNoErp";
+
+    private static readonly Dictionary<string, (string Campo, string Sentido)> TiposDoUpload = new(StringComparer.Ordinal)
+    {
+        [TiposFato.NotaSemLancamento] = ("lançamento", "não tem nenhum lançamento no ERP"),
+        [TiposFato.NotaNaoAutorizadaLancada] = ("autorização", "foi cancelada ou denegada e está lançada no ERP"),
+        [TiposFato.ProdutoNaoCadastrado] = ("catálogo", "o EAN do item não consta no catálogo de produtos, então não foi possível conferi-lo no ERP"),
+        [TiposFato.ProdutoErpNaoCadastrado] = ("catálogo", "o código do produto do lançamento não consta no catálogo de produtos, então não foi possível conferi-lo com a nota"),
+        [TiposFato.UnidadeSemFator] = ("unidade", "a unidade do item na nota não tem fator de conversão no catálogo, então quantidade e valor não puderam ser conferidos"),
+        [TiposFato.LancamentoDuplicado] = ("lançamento", "foi lançada mais de uma vez no ERP"),
+        [TiposFato.UnidadeNaoConvertida] = ("unidade", "a quantidade foi lançada na unidade de compra, sem converter para a unidade de estoque"),
+        [TiposFato.ChaveInvalida] = ("chave de acesso", "a chave de acesso tem dígito verificador inválido, então o documento pode não ser autêntico"),
+    };
 
     public static IReadOnlyList<FatoDivergencia> Criar(AnaliseDocumento analise)
     {
@@ -33,6 +44,43 @@ public static class FatoDivergenciaFactory
         var ean = Sanitizar(d.Ean, 20);
         var gravidade = NormalizarGravidade(d.Gravidade);
         var proposta = a.Alteracao is not null;
+
+        if (d.TipoDivergencia == TiposFato.MovimentacaoIncompativel)
+        {
+            return new FatoDivergencia
+            {
+                Ref = referencia,
+                Tipo = TiposFato.MovimentacaoIncompativel,
+                Campo = "tipo de movimentação",
+                Gravidade = gravidade,
+                ValorXml = Sanitizar(d.ValorXML, 20),
+                ValorErp = Sanitizar(d.ValorERP, 40),
+                Sentido = Sanitizar(d.Descricao, 180),
+                SemCorrecao = a.MotivoSemCorrecao
+            };
+        }
+
+        if (TiposDoUpload.TryGetValue(d.TipoDivergencia ?? string.Empty, out var doUpload))
+        {
+            var semItem = d.TipoDivergencia is TiposFato.NotaSemLancamento or TiposFato.NotaNaoAutorizadaLancada
+                or TiposFato.LancamentoDuplicado or TiposFato.ChaveInvalida;
+            var erpApenas = d.TipoDivergencia == TiposFato.ProdutoErpNaoCadastrado;
+
+            return new FatoDivergencia
+            {
+                Ref = referencia,
+                Tipo = d.TipoDivergencia!,
+                Campo = doUpload.Campo,
+                Gravidade = gravidade,
+                NumeroItem = semItem || erpApenas ? null : d.NumeroItem,
+                Ean = semItem ? null : ean,
+                
+                ValorXml = d.TipoDivergencia == TiposFato.UnidadeSemFator ? Sanitizar(d.ValorXML, 10) : null,
+                ValorErp = erpApenas ? Sanitizar(d.CodigoProduto, 30) : null,
+                Sentido = doUpload.Sentido,
+                SemCorrecao = a.MotivoSemCorrecao
+            };
+        }
 
         if (string.Equals(d.TipoDivergencia, "ItemSomenteNoErp", StringComparison.Ordinal))
         {
@@ -145,7 +193,6 @@ public static class FatoDivergenciaFactory
             ? v.ToString(FormatoPtBr.Moeda, FormatoPtBr.Info)
             : null;
 
-    // As regras emitem números em InvariantCulture. Ainda assim aceita "10,5" e "1.234,50".
     private static bool TentarLer(string? texto, out decimal valor)
     {
         valor = 0;
@@ -160,7 +207,6 @@ public static class FatoDivergenciaFactory
         return FormatoPtBr.TentarLerPtBr(texto, out valor);
     }
 
-    // Valores vêm de XML de terceiros: só letras, dígitos e pontuação básica, tamanho curto.
     public static string? Sanitizar(string? valor, int maximo)
     {
         if (string.IsNullOrWhiteSpace(valor)) return null;

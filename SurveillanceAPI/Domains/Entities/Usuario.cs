@@ -18,8 +18,9 @@ namespace SurveillanceAPI.Domains
         public string? HashTokenRedefinicao { get; private set; }
         public DateTime? TokenRedefinicaoExpiraEm { get; private set; }
         public int TipoUsuarioId { get; private set; }
-        public TipoUsuario TipoUsuario { get; private set; }    
-
+        public TipoUsuario TipoUsuario { get; set; } = null!;
+        public DateTime? FotoAtualizadaEm { get; private set; }
+        
         private Usuario() { }
 
         public Usuario(
@@ -149,7 +150,8 @@ namespace SurveillanceAPI.Domains
             DeveTrocarSenha && SenhaExpiraEm.HasValue && DateTime.UtcNow >= SenhaExpiraEm.Value;
         
         public void RegistrarAcesso() => UltimoAcesso = DateTime.UtcNow;
-        
+        public void MarcarFoto() => FotoAtualizadaEm = DateTime.UtcNow;
+        public void LimparFoto() => FotoAtualizadaEm = null;
         public void Desativar() => StatusUsuario = false;
         public void Ativar() => StatusUsuario = true;
     }

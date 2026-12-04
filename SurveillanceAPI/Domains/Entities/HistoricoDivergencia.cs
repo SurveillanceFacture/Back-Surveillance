@@ -1,4 +1,6 @@
-﻿namespace SurveillanceAPI.Domains;
+﻿using SurveillanceAPI.Domains.Entities;
+
+namespace SurveillanceAPI.Domains;
 
 
 public class HistoricoDivergencia
