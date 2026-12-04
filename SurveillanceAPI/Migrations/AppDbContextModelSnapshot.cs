@@ -512,13 +512,13 @@ namespace SurveillanceAPI.Migrations
                     b.Property<DateTime>("DataAlteracao")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("DivergenciaId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<long>("DivergenciaId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Observacao")
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
-
+                    
                     b.Property<string>("StatusAnterior")
                         .IsRequired()
                         .HasMaxLength(20)
