@@ -1,4 +1,5 @@
 ﻿using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 
 namespace SurveillanceAPI.Interface;
 

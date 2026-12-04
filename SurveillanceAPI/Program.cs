@@ -1,7 +1,6 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
-using SurveillanceAPI.Services.Engine;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -21,12 +20,19 @@ using SurveillanceAPI.Inteface;
 using SurveillanceAPI.Interface;
 using SurveillanceAPI.Interfaces;
 using SurveillanceAPI.Services.Impacto;
-using SurveillanceAPI.Services.Regras;
 using SurveillanceAPI.Infrastructure.Persistence.Repository;
-using SurveillanceAPI.Services.Email;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Transcricao;
+using SurveillanceAPI.Applications.Fechamento;
 using Microsoft.Extensions.Options;
+using SurveillanceAPI.Applications.Catalogo;
+using SurveillanceAPI.Applications.Estoque;
+using SurveillanceAPI.Applications.Ranking;
+using SurveillanceAPI.Applications.Resumo;
+using SurveillanceAPI.Applications.Upload;
+using SurveillanceAPI.Core.Email;
+using SurveillanceAPI.Core.Engine;
+using SurveillanceAPI.Core.Regras;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -105,6 +111,7 @@ if (!builder.Environment.IsDevelopment()
 
 builder.Services.AddScoped<AutenticacaoService>();
 builder.Services.AddScoped<UsuarioService>();
+builder.Services.AddSingleton<ProcessadorFotoPerfil>();
 builder.Services.AddScoped<LojaService>();
 
 
@@ -141,11 +148,22 @@ builder.Services.AddHttpClient<IGroqChatClient, GroqChatClient>((sp, client) =>
 });
 
 builder.Services.AddScoped<ITranscritorDivergencias, TranscritorDivergencias>();
+builder.Services.AddScoped<ErpService>();
+builder.Services.AddScoped<EstoqueInicialService>();
+builder.Services.AddScoped<UploadAnaliseService>();
+builder.Services.AddScoped<TranscritorSomenteTemplate>();
 builder.Services.AddScoped<AnalisadorDocumento>();
 builder.Services.AddScoped<CorrecaoService>();
 builder.Services.AddScoped<DivergenciaService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<DiagnosticoService>();
+builder.Services.AddScoped<FechamentoService>();
+builder.Services.AddScoped<LeitorErp>();
+builder.Services.AddScoped<ResumoPeriodoService>();
+builder.Services.AddScoped<RankingService>();
+builder.Services.AddScoped<EstoqueService>();
+builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
+builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddScoped<ConciliacaoService>();
 builder.Services.AddProblemDetails();
@@ -209,13 +227,15 @@ if (usarForwardedHeaders)
 
 app.UseExceptionHandler();
 
-if (app.Environment.IsDevelopment())
-{
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "SurveillanceAPI v1");
     });
+
+
+if (app.Environment.IsDevelopment())
+{
     await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
 }
 

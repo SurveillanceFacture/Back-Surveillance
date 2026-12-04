@@ -1,16 +1,13 @@
 ﻿using System.Text.Json.Serialization;
 
-namespace SurveillanceAPI.Dto.ApiUpload.ERP
+namespace SurveillanceAPI.Dto.ApiUpload.ERP;
+
+public class EstoqueInicialDto
 {
-    public class EstoqueInicialDto
-    {
-        [JsonPropertyName("data_referencia")]
-        public DateTime DataReferencia { get; init; }
-
-        [JsonPropertyName("unidade")]
-        public string Unidade { get; init; } = string.Empty;
-
-        [JsonPropertyName("loja")]
-        public List<LojaEstoqueDto> Loja { get; init; } = new();
-    }
+    [JsonPropertyName("data_referencia")]
+    public DateOnly DataReferencia { get; init; }
+    [JsonPropertyName("unidade")]
+    public string Unidade { get; init; } = string.Empty;
+    [JsonPropertyName("lojas")]
+    public List<LojaEstoqueDto> Lojas { get; init; } = new();
 }

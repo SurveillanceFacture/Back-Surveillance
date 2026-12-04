@@ -17,8 +17,13 @@ public class FiltroDashboardDto
     [EnumDataType(typeof(PeriodoDashboard))]
     public PeriodoDashboard Periodo { get; init; } = PeriodoDashboard.Ultimos30Dias;
 
-    // Loja selecionada no seletor da barra lateral. Sem valor = todas as lojas do auditor.
     public Guid? LojaId { get; init; }
+
+    [RegularExpression(@"^\d{4}-(0[1-9]|1[0-2])$", ErrorMessage = "Use o formato AAAA-MM.")]
+    public string? De { get; init; }
+
+    [RegularExpression(@"^\d{4}-(0[1-9]|1[0-2])$", ErrorMessage = "Use o formato AAAA-MM.")]
+    public string? Ate { get; init; }
 }
 
 public class GravidadeContagemDto

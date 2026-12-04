@@ -48,6 +48,10 @@ public class DivergenciaListaItemDto
     public string ChaveAcesso { get; init; } = string.Empty;
     public string? Cfop { get; init; }
     public DateTime DataDeteccao { get; init; }
+    public string? Tipo { get; init; }
+    public decimal? ImpactoFinanceiro { get; init; }
+    public decimal? ImpactoUnidades { get; init; }
+    public string? PorQueImporta { get; init; }
 }
 
 public class HistoricoDivergenciaDto

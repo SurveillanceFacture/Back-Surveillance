@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 
 namespace SurveillanceAPI.Infraestructure.Persistence;
 
@@ -11,6 +12,13 @@ public class AppDbContext : DbContext
     public DbSet<Usuario> Usuarios => Set<Usuario>();
     public DbSet<TipoUsuario> TiposUsuario => Set<TipoUsuario>();
     public DbSet<Loja> Lojas => Set<Loja>();
+    public DbSet<UsuarioFoto> UsuarioFotos => Set<UsuarioFoto>();
+    public DbSet<NotaFiscalRegistro> NotasFiscaisRegistradas => Set<NotaFiscalRegistro>();
+    public DbSet<EventoFiscalRegistro> EventosFiscais => Set<EventoFiscalRegistro>();
+    public DbSet<CatalogoProduto> CatalogoProdutos => Set<CatalogoProduto>();
+    public DbSet<ErpMes> ErpMeses => Set<ErpMes>();
+    public DbSet<EstoqueInicial> EstoquesIniciais => Set<EstoqueInicial>();
+    public DbSet<EstoqueInicialItem> EstoqueInicialItens => Set<EstoqueInicialItem>();
     public DbSet<Comparacao> Comparacoes => Set<Comparacao>();
     public DbSet<Divergencia> Divergencias => Set<Divergencia>();
     public DbSet<HistoricoDivergencia> HistoricosDivergencia => Set<HistoricoDivergencia>();

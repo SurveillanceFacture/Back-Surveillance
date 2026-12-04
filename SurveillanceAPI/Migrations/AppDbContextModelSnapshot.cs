@@ -22,6 +22,74 @@ namespace SurveillanceAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.CatalogoProduto", b =>
+                {
+                    b.Property<Guid>("CatalogoProdutoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Categoria")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<decimal>("CustoReferencia")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Descricao")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Ean")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<decimal>("Fator")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Ncm")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<decimal>("PrecoVenda")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("UnidadeCompra")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<string>("UnidadeEstoque")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.HasKey("CatalogoProdutoId");
+
+                    b.HasIndex("LojaId", "Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("LojaId", "Ean");
+
+                    b.ToTable("CatalogoProduto", (string)null);
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.Comparacao", b =>
                 {
                     b.Property<long>("ComparacaoId")
@@ -222,6 +290,14 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<decimal?>("ImpactoFinanceiro")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("ImpactoUnidades")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
                     b.Property<string>("MotivoSemCorrecao")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -233,6 +309,10 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<string>("PorQueImporta")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<Guid?>("ResolvidoPorUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
@@ -240,6 +320,10 @@ namespace SurveillanceAPI.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Tipo")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
                     b.Property<string>("Transcricao")
                         .HasMaxLength(4000)
@@ -264,9 +348,157 @@ namespace SurveillanceAPI.Migrations
 
                     b.HasIndex("Status");
 
+                    b.HasIndex("Tipo");
+
                     b.HasIndex("ComparacaoId", "CampoComparado");
 
                     b.ToTable("Divergencia", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.ErpMes", b =>
+                {
+                    b.Property<Guid>("ErpMesId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Competencia")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<string>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EnviadoPorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalLancamentos")
+                        .HasColumnType("int");
+
+                    b.HasKey("ErpMesId");
+
+                    b.HasIndex("EnviadoPorUsuarioId");
+
+                    b.HasIndex("LojaId", "Competencia")
+                        .IsUnique();
+
+                    b.ToTable("ErpMes", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.Property<Guid>("EstoqueInicialId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("DataReferencia")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("EnviadoPorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("HashSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TotalItens")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Unidade")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.HasKey("EstoqueInicialId");
+
+                    b.HasIndex("EnviadoPorUsuarioId");
+
+                    b.HasIndex("LojaId", "DataReferencia")
+                        .IsUnique();
+
+                    b.ToTable("EstoqueInicial", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicialItem", b =>
+                {
+                    b.Property<Guid>("EstoqueInicialItemId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CodigoProduto")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<Guid>("EstoqueInicialId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.HasKey("EstoqueInicialItemId");
+
+                    b.HasIndex("EstoqueInicialId", "CodigoProduto")
+                        .IsUnique();
+
+                    b.ToTable("EstoqueInicialItem", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EventoFiscalRegistro", b =>
+                {
+                    b.Property<Guid>("EventoFiscalRegistroId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AuditorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CStat")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Chave")
+                        .IsRequired()
+                        .HasMaxLength(44)
+                        .HasColumnType("nvarchar(44)");
+
+                    b.Property<DateTime>("DataEvento")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Protocolo")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("TipoEvento")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.HasKey("EventoFiscalRegistroId");
+
+                    b.HasIndex("AuditorUsuarioId", "Chave", "TipoEvento")
+                        .IsUnique();
+
+                    b.ToTable("EventoFiscalRegistro", (string)null);
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.HistoricoDivergencia", b =>
@@ -327,6 +559,10 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(14)
                         .HasColumnType("nvarchar(14)");
 
+                    b.Property<string>("CodigoErp")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<Guid>("CriadoPorUsuarioId")
                         .HasColumnType("uniqueidentifier");
 
@@ -368,6 +604,160 @@ namespace SurveillanceAPI.Migrations
                         .IsUnique();
 
                     b.ToTable("Loja", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalItemRegistro", b =>
+                {
+                    b.Property<long>("NotaFiscalItemRegistroId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("NotaFiscalItemRegistroId"));
+
+                    b.Property<string>("Cfop")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("nvarchar(4)");
+
+                    b.Property<string>("CodigoProduto")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("CodigoProdutoXml")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Ean")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<string>("Ncm")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<Guid>("NotaFiscalRegistroId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("NumeroItem")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("QuantidadeEstoque")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Unidade")
+                        .IsRequired()
+                        .HasMaxLength(6)
+                        .HasColumnType("nvarchar(6)");
+
+                    b.Property<decimal>("ValorTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ValorUnitario")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("decimal(18,6)");
+
+                    b.HasKey("NotaFiscalItemRegistroId");
+
+                    b.HasIndex("CodigoProduto");
+
+                    b.HasIndex("NotaFiscalRegistroId");
+
+                    b.ToTable("NotaFiscalItemRegistro", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalRegistro", b =>
+                {
+                    b.Property<Guid>("NotaFiscalRegistroId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AuditorUsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Chave")
+                        .IsRequired()
+                        .HasMaxLength(44)
+                        .HasColumnType("nvarchar(44)");
+
+                    b.Property<bool>("ChaveInvalida")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CnpjDestinatario")
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<string>("CnpjEmitente")
+                        .IsRequired()
+                        .HasMaxLength(14)
+                        .HasColumnType("nvarchar(14)");
+
+                    b.Property<string>("Competencia")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("nvarchar(7)");
+
+                    b.Property<int>("Copias")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("DataEmissao")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("EnviadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("HashXml")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<Guid>("LojaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Modelo")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("NaoAutorizada")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("NomeEmitente")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<int>("NumeroNota")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Serie")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StatusProtocolo")
+                        .HasMaxLength(5)
+                        .HasColumnType("nvarchar(5)");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<decimal>("ValorTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("NotaFiscalRegistroId");
+
+                    b.HasIndex("LojaId", "Chave")
+                        .IsUnique();
+
+                    b.HasIndex("AuditorUsuarioId", "Competencia", "Tipo");
+
+                    b.ToTable("NotaFiscalRegistro", (string)null);
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.TipoUsuario", b =>
@@ -422,6 +812,9 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(254)
                         .HasColumnType("nvarchar(254)");
 
+                    b.Property<DateTime?>("FotoAtualizadaEm")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("HashSenha")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -465,6 +858,42 @@ namespace SurveillanceAPI.Migrations
                     b.HasIndex("TipoUsuarioId");
 
                     b.ToTable("Usuario", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.UsuarioFoto", b =>
+                {
+                    b.Property<Guid>("UsuarioId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("Conteudo")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("UsuarioId");
+
+                    b.ToTable("UsuarioFoto", (string)null);
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.CatalogoProduto", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("SurveillanceAPI.Domains.Comparacao", b =>
@@ -532,6 +961,54 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("ResolvidoPorUsuario");
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.ErpMes", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("EnviadoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("EnviadoPorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicialItem", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.EstoqueInicial", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("EstoqueInicialId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EventoFiscalRegistro", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AuditorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.HistoricoDivergencia", b =>
                 {
                     b.HasOne("SurveillanceAPI.Domains.Divergencia", "Divergencia")
@@ -578,6 +1055,30 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("Gerente");
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalItemRegistro", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.NotaFiscalRegistro", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("NotaFiscalRegistroId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalRegistro", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("AuditorUsuarioId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("SurveillanceAPI.Domains.Loja", null)
+                        .WithMany()
+                        .HasForeignKey("LojaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.Usuario", b =>
                 {
                     b.HasOne("SurveillanceAPI.Domains.TipoUsuario", "TipoUsuario")
@@ -589,6 +1090,15 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("TipoUsuario");
                 });
 
+            modelBuilder.Entity("SurveillanceAPI.Domains.UsuarioFoto", b =>
+                {
+                    b.HasOne("SurveillanceAPI.Domains.Usuario", null)
+                        .WithOne()
+                        .HasForeignKey("SurveillanceAPI.Domains.UsuarioFoto", "UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SurveillanceAPI.Domains.Comparacao", b =>
                 {
                     b.Navigation("Divergencias");
@@ -597,6 +1107,16 @@ namespace SurveillanceAPI.Migrations
             modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
                 {
                     b.Navigation("Historico");
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.EstoqueInicial", b =>
+                {
+                    b.Navigation("Itens");
+                });
+
+            modelBuilder.Entity("SurveillanceAPI.Domains.NotaFiscalRegistro", b =>
+                {
+                    b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618
         }

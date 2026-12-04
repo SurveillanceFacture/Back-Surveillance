@@ -19,4 +19,5 @@ public class LerLojaDto
     public string? Cidade { get; init; }
     public string? Uf { get; init; }
     public int? MetaMensalNotas { get; init; }
+    public string? CodigoErp { get; init; }
 }

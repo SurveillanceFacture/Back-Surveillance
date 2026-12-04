@@ -12,7 +12,10 @@ public class NotaFiscalDto
     public int NumeroNota { get; init; } 
 
     [JsonPropertyName("serie")]
-    public int Serie { get; init; } 
+    public int Serie { get; init; }
+
+    [JsonPropertyName("tipo_operacao")]
+    public string TipoOperacao { get; init; } = string.Empty;
 
     [JsonPropertyName("data_emissao")]
     public DateTimeOffset DataEmissao { get; init; } 
@@ -25,11 +28,43 @@ public class NotaFiscalDto
     public string? NomeEmitente { get; init; }
 
     [JsonPropertyName("cnpj_destinatario")]
-    public string CnpjDestinatario { get; init; } = string.Empty; 
+    public string CnpjDestinatario { get; init; } = string.Empty;
+
+    [JsonPropertyName("modelo")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? Modelo { get; init; }
+
+    [JsonIgnore]
+    public string CnpjDaLoja => Modelo == 65 ? CnpjEmitente : CnpjDestinatario; 
+
+    [JsonIgnore]
+    public bool NaoAutorizada { get; init; }
+
+    [JsonIgnore]
+    public string? StatusProtocolo { get; init; }
+    
+    [JsonIgnore]
+    public bool ChaveInvalida { get; init; }
 
     [JsonPropertyName("valor_total")]
     public decimal ValorTotal { get; init; } 
 
     [JsonPropertyName("itens")]
     public List<ItemNotaFiscalDto> Itens { get; init; } = new();
+    public NotaFiscalDto ComoCancelada() => new()
+    {
+        ChaveAcesso = ChaveAcesso,
+        NumeroNota = NumeroNota,
+        Serie = Serie,
+        DataEmissao = DataEmissao,
+        CnpjEmitente = CnpjEmitente,
+        NomeEmitente = NomeEmitente,
+        CnpjDestinatario = CnpjDestinatario,
+        Modelo = Modelo,
+        ChaveInvalida = ChaveInvalida,
+        NaoAutorizada = true,
+        StatusProtocolo = "101",
+        ValorTotal = ValorTotal,
+        Itens = Itens
+    };
 }

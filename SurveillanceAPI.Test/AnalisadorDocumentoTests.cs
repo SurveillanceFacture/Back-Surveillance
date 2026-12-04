@@ -4,9 +4,9 @@ using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
+using SurveillanceAPI.Core.Engine;
 using SurveillanceAPI.Services.Impacto;
-using SurveillanceAPI.Services.Regras;
+using SurveillanceAPI.Core.Regras;
 using Xunit;
 
 namespace SurveillanceAPI.Test;

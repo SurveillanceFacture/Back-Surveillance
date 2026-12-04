@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 
 namespace SurveillanceAPI.Infraestructure.Persistence.Configuration;
 
@@ -27,6 +27,10 @@ public class DivergenciaConfiguration : IEntityTypeConfiguration<Divergencia>
         builder.Property(d => d.Cfop).HasMaxLength(4);
         builder.Property(d => d.Transcricao).HasMaxLength(4000);
         builder.Property(d => d.MotivoSemCorrecao).HasMaxLength(300);
+        builder.Property(d => d.Tipo).HasMaxLength(60);
+        builder.Property(d => d.ImpactoFinanceiro).HasPrecision(18, 2);
+        builder.Property(d => d.ImpactoUnidades).HasPrecision(18, 4);
+        builder.Property(d => d.PorQueImporta).HasMaxLength(300);
         builder.Property(d => d.DataDeteccao).IsRequired();
 
         builder.Property(d => d.Gravidade).HasConversion<string>().HasMaxLength(20).IsRequired();
@@ -45,6 +49,6 @@ public class DivergenciaConfiguration : IEntityTypeConfiguration<Divergencia>
 
         builder.HasIndex(d => new { d.ComparacaoId, d.CampoComparado });
         builder.HasIndex(d => d.Status);
-        builder.HasIndex(d => d.Gravidade);
+        builder.HasIndex(d => d.Tipo);
     }
 }

@@ -21,5 +21,8 @@ namespace SurveillanceAPI.Dto.ApiUpload.ERP
 
         [JsonPropertyName("itens")]
         public List<ItemMovimentacaoErpDto> Itens { get; init; } = new();
+
+        [JsonPropertyName("valor_total")]
+        public decimal ValorTotal { get; init; }
     }
 }

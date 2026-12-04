@@ -40,7 +40,7 @@ public class LojaService
 
         var loja = new Loja(dto.RazaoSocial, dto.Cnpj, auditorId, gerenteId, adminId);
         loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
-        
+        loja.DefinirCodigoErp(dto.CodigoErp);
 
         _lojas.Adicionar(loja);
         await _lojas.SalvarAsync(ct);
@@ -66,6 +66,10 @@ public class LojaService
         loja.TrocarAuditor(auditorId);
         loja.TrocarGerente(gerenteId);
         loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
+
+        // Nulo = o cliente não enviou o campo: não apaga o que já existe.
+        if (dto.CodigoErp is not null)
+            loja.DefinirCodigoErp(dto.CodigoErp);
 
         await _lojas.SalvarAsync(ct);
         return Mapear(loja);
@@ -211,6 +215,7 @@ public class LojaService
         Rede = l.Rede,
         Cidade = l.Cidade,
         Uf = l.Uf,
-        MetaMensalNotas = l.MetaMensalNotas
+        MetaMensalNotas = l.MetaMensalNotas,
+        CodigoErp = l.CodigoErp
     };
 }

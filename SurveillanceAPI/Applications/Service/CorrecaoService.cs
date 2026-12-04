@@ -15,11 +15,9 @@ using SurveillanceAPI.Interface;
 
 namespace SurveillanceAPI.Applications.Service;
 
-// Fluxo: PROPOR (código calcula, IA só explica) -> auditor revisa o "antes → depois" -> APLICAR.
-// Nada é alterado no ERP sem uma decisão explícita, e a alteração vale só para o JSON (cópia corrigida).
 public class CorrecaoService
 {
-    private const int MaximoItensNota = 990; // limite de itens de uma NF-e
+    private const int MaximoItensNota = 990; 
     private static readonly TimeSpan ValidadeProposta = TimeSpan.FromMinutes(30);
     private static readonly JsonSerializerOptions JsonOpts = new(JsonSerializerDefaults.Web);
 
@@ -370,9 +368,8 @@ public class CorrecaoService
         if (!ChaveDfe.Valida(ChaveDfe.Normalizar(nota.ChaveAcesso)))
             throw new DomainException("A chave de acesso da nota é inválida (44 posições; o trecho do CNPJ pode ter letras).");
 
-        // Loja.NormalizarCnpj já aceita letras e dígitos (CNPJ alfanumérico).
-        if (Loja.NormalizarCnpj(nota.CnpjDestinatario).Length != 14)
-            throw new DomainException("O CNPJ do destinatário da nota é inválido.");
+        if (Loja.NormalizarCnpj(nota.CnpjDaLoja).Length != 14)
+            throw new DomainException("O CNPJ da loja na nota é inválido (destinatário numa NF-e, emitente numa NFC-e).");
 
         if (nota.Itens.Count == 0)
             throw new DomainException("A nota não tem itens.");
@@ -381,21 +378,26 @@ public class CorrecaoService
             throw new DomainException($"A nota excede o limite de {MaximoItensNota} itens.");
     }
 
-    // O auditor só mexe em notas da(s) loja(s) pela(s) qual(is) é responsável.
     private async Task<Loja> ObterLojaDoAuditorAsync(Guid usuarioId, NotaFiscalDto nota, CancellationToken ct)
     {
-        var cnpj = Loja.NormalizarCnpj(nota.CnpjDestinatario);
+        var cnpj = Loja.NormalizarCnpj(nota.CnpjDaLoja);
 
         return await _db.Lojas.FirstOrDefaultAsync(
                    l => l.Cnpj == cnpj && l.AuditorUsuarioId == usuarioId && l.StatusLoja, ct)
                ?? throw new DomainException.ProibidoException(
-                   "Você não é o auditor de uma loja ativa com o CNPJ do destinatário desta nota.");
+                   "Você não é o auditor de uma loja ativa com o CNPJ desta nota (destinatário numa NF-e, emitente numa NFC-e).");
     }
 
     private static void ValidarLojaDoErp(MovimentacaoErpDto erp, Loja loja)
     {
-        if (Loja.NormalizarCnpj(erp.Loja?.Cnpj ?? string.Empty) != loja.Cnpj)
+        var cnpjErp = Loja.NormalizarCnpj(erp.Loja?.Cnpj ?? string.Empty);
+
+        if (cnpjErp.Length > 0 && cnpjErp != loja.Cnpj)
             throw new DomainException("O CNPJ da loja no JSON do ERP não confere com a loja da nota.");
+
+        if (!loja.CodigoErpConfere(erp.Loja?.Codigo))
+            throw new DomainException(
+                $"O JSON do ERP é de outra loja: esta loja usa o código '{loja.CodigoErp}' no ERP.");
     }
 
     private static MovimentacaoErpDto LerErp(JsonNode node)
@@ -411,10 +413,9 @@ public class CorrecaoService
         }
     }
 
-    // Hash do JSON compacto: não muda com espaços/identação, muda com qualquer valor ou ordem de campos.
     private static string HashJson(JsonNode node) => Sha256Hex(node.ToJsonString());
 
-    private static string HashNota(NotaFiscalDto nota) => Sha256Hex(JsonSerializer.Serialize(nota, JsonOpts));
+    internal static string HashNota(NotaFiscalDto nota) => Sha256Hex(JsonSerializer.Serialize(nota, JsonOpts));
 
     private static string Sha256Hex(string texto) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(texto))).ToLowerInvariant();
