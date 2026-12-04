@@ -236,8 +236,14 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
+    app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/openapi/v1.json", "SurveillanceAPI v1");
+    });
+
 }
+await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
 
 app.UseHttpsRedirection();
 
