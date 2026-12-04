@@ -11,18 +11,16 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using SurveillanceAPI.Applications.Authentication;
 using SurveillanceAPI.Applications.Service;
+using SurveillanceAPI.Infraestructure.OpenApi;
 using SurveillanceAPI.Domains;
 using SurveillanceAPI.Infraestructure.Persistence;
 using SurveillanceAPI.Infraestructure.Persistence.Repositories;
+using SurveillanceAPI.Infrastructure.ExceptionHandling;
 using SurveillanceAPI.Inteface;
 using SurveillanceAPI.Interface;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
-using SurveillanceAPI.Services.Regras;
-using SurveillanceAPI.Infraestructure.OpenApi;
-using SurveillanceAPI.Infrastructure.ExceptionHandling;
+using SurveillanceAPI.Services.Impacto;
 using SurveillanceAPI.Infrastructure.Persistence.Repository;
-using SurveillanceAPI.Services.Email;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Transcricao;
 using SurveillanceAPI.Applications.Fechamento;
@@ -32,6 +30,9 @@ using SurveillanceAPI.Applications.Estoque;
 using SurveillanceAPI.Applications.Ranking;
 using SurveillanceAPI.Applications.Resumo;
 using SurveillanceAPI.Applications.Upload;
+using SurveillanceAPI.Core.Email;
+using SurveillanceAPI.Core.Engine;
+using SurveillanceAPI.Core.Regras;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,7 +44,6 @@ if (usarForwardedHeaders)
     {
         o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
         o.ForwardLimit = 1;
-        o.KnownNetworks.Clear();
         o.KnownProxies.Clear();
     });
 }
@@ -118,7 +118,14 @@ builder.Services.AddScoped<LojaService>();
 builder.Services.AddScoped<IConciliacaoRegra, ValorUnitarioRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, QuantidadeRegra>();
 builder.Services.AddScoped<IConciliacaoRegra, NcmRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, UnidadeMedidaRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, CfopRegra>();
+builder.Services.AddScoped<IConciliacaoRegra, CodigoProdutoRegra>();
+builder.Services.AddScoped<IConciliacaoRepository, ConciliacaoRepository>();
+
+
 builder.Services.AddScoped<ConciliacaoEngine>();
+builder.Services.AddScoped<CalculadoraImpactoService>();
 
 // ---- IA (Groq) e correção autorizada ----
 builder.Services
@@ -158,6 +165,7 @@ builder.Services.AddScoped<EstoqueService>();
 builder.Services.AddScoped<ICatalogoRepository, CatalogoRepository>();
 builder.Services.AddScoped<CatalogoService>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
+builder.Services.AddScoped<ConciliacaoService>();
 builder.Services.AddProblemDetails();
 
 
@@ -219,13 +227,15 @@ if (usarForwardedHeaders)
 
 app.UseExceptionHandler();
 
-if (app.Environment.IsDevelopment())
-{
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "SurveillanceAPI v1");
     });
+
+
+if (app.Environment.IsDevelopment())
+{
     await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
 }
 

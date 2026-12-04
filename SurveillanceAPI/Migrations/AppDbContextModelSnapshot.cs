@@ -93,10 +93,7 @@ namespace SurveillanceAPI.Migrations
             modelBuilder.Entity("SurveillanceAPI.Domains.Comparacao", b =>
                 {
                     b.Property<long>("ComparacaoId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("bigint");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ComparacaoId"));
 
                     b.Property<Guid>("AuditorUsuarioId")
                         .HasColumnType("uniqueidentifier");
@@ -251,11 +248,12 @@ namespace SurveillanceAPI.Migrations
 
             modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
                 {
-                    b.Property<long>("DivergenciaId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("DivergenciaId")
+                        .HasColumnType("uniqueidentifier");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("DivergenciaId"));
+                    b.Property<string>("AcaoRecomendada")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("CampoComparado")
                         .IsRequired()
@@ -278,6 +276,10 @@ namespace SurveillanceAPI.Migrations
 
                     b.Property<DateTime?>("DataResolucao")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Ean")
                         .HasMaxLength(14)
@@ -339,6 +341,8 @@ namespace SurveillanceAPI.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.HasKey("DivergenciaId");
+
+                    b.HasIndex("Gravidade");
 
                     b.HasIndex("ResolvidoPorUsuarioId");
 
@@ -508,8 +512,8 @@ namespace SurveillanceAPI.Migrations
                     b.Property<DateTime>("DataAlteracao")
                         .HasColumnType("datetime2");
 
-                    b.Property<long>("DivergenciaId")
-                        .HasColumnType("bigint");
+                    b.Property<Guid>("DivergenciaId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Observacao")
                         .HasMaxLength(1000)

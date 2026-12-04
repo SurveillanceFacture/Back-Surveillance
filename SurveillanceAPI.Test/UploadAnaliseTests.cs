@@ -2,14 +2,14 @@ using System.Text;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Transcricao;
 using SurveillanceAPI.Applications.Upload;
+using SurveillanceAPI.Core.Engine;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
-using SurveillanceAPI.Services.Regras;
-using Xunit;
+using SurveillanceAPI.Services.Impacto;
+using SurveillanceAPI.Core.Regras;
 
 namespace SurveillanceAPI.Test;
 
@@ -28,10 +28,14 @@ public class UploadAnaliseTests
     // ---------- helpers ----------
 
     private static AnalisadorDocumento Analisador() =>
-        new(new ConciliacaoEngine(new IConciliacaoRegra[]
-        {
-            new ValorUnitarioRegra(), new QuantidadeRegra(), new NcmRegra()
-        }));
+       new(new ConciliacaoEngine(new IConciliacaoRegra[]
+       {
+          new QuantidadeRegra(),
+          new ValorUnitarioRegra(),
+          new NcmRegra(),
+          new CfopRegra(),
+          new UnidadeMedidaRegra()
+       }, new CalculadoraImpactoService()));
 
     private static ItemNotaFiscalDto ItemNota(int n, string ean, string unidade, decimal qtd, decimal vu, decimal total) =>
         new() { NumeroItem = n, Ean = ean, Unidade = unidade, Quantidade = qtd, ValorUnitario = vu, ValorTotal = total, NCM = "10063021" };
@@ -39,7 +43,7 @@ public class UploadAnaliseTests
     private static NotaFiscalDto Nota(bool naoAutorizada = false, params ItemNotaFiscalDto[] itens) =>
         new()
         {
-            ChaveAcesso = Chave, NumeroNota = 50001, Itens = itens.ToList(),
+            ChaveAcesso = Chave, NumeroNota = 50001, TipoOperacao = "ENTRADA", Itens = itens.ToList(),
             NaoAutorizada = naoAutorizada, StatusProtocolo = naoAutorizada ? "110" : "100"
         };
 
@@ -51,7 +55,7 @@ public class UploadAnaliseTests
         {
             Movimentacoes = new List<LancamentoMovimentacaoDto>
             {
-                new() { IdLancamento = "L01-000001", Tipo = "ENTRADA", Documento = new DocumentoMovimentacaoDto { Chave = chave }, Itens = itens.ToList() }
+                new() { IdLancamento = "L01-000001", Tipo = "SAIDA", Documento = new DocumentoMovimentacaoDto { Chave = chave }, Itens = itens.ToList() }
             }
         };
 

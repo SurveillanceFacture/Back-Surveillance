@@ -1,13 +1,13 @@
-using System.Text.Json;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Applications.Upload;
+using SurveillanceAPI.Core.Engine;
+using SurveillanceAPI.Core.Regras;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Interfaces;
-using SurveillanceAPI.Services.Engine;
-using SurveillanceAPI.Services.Regras;
-using Xunit;
+using SurveillanceAPI.Services.Impacto;
+using System.Text.Json;
 
 namespace SurveillanceAPI.Test;
 
@@ -254,7 +254,11 @@ public class NormalizadorErpTests
         var nota = Nota(ItemXml("7899259880005", "CX", 2m, 120m, 240m));
         var erp = Erp(new ItemMovimentacaoErpDto
         {
-            CodigoProduto = "P001", Quantidade = 12m, Unidade = "UN", ValorUnitario = 20m, ValorTotal = 240m
+            CodigoProduto = "P001",
+            Quantidade = 12m,
+            Unidade = "UN",
+            ValorUnitario = 20m,
+            ValorTotal = 240m
         });
 
         var n = NormalizadorErp.Normalizar(nota, erp, new[] { Prod("P001", "7899259880005") });
@@ -269,7 +273,11 @@ public class NormalizadorErpTests
         var nota = Nota(ItemXml("7899259880005", "CX", 2m, 120m, 240m));
         var erp = Erp(new ItemMovimentacaoErpDto
         {
-            CodigoProduto = "P001", Quantidade = 10m, Unidade = "UN", ValorUnitario = 20m, ValorTotal = 200m
+            CodigoProduto = "P001",
+            Quantidade = 10m,
+            Unidade = "UN",
+            ValorUnitario = 20m,
+            ValorTotal = 200m
         });
 
         var n = NormalizadorErp.Normalizar(nota, erp, new[] { Prod("P001", "7899259880005") });
@@ -285,12 +293,22 @@ public class NormalizadorErpTests
     {
         var nota = Nota(new ItemNotaFiscalDto
         {
-            NumeroItem = 1, Ean = "7899259880005", NCM = "10063021", Unidade = "UN",
-            Quantidade = 10m, ValorUnitario = 10m, ValorTotal = 100m
+            NumeroItem = 1,
+            Ean = "7899259880005",
+            NCM = "10063021",
+            Unidade = "UN",
+            Quantidade = 10m,
+            ValorUnitario = 10m,
+            ValorTotal = 100m
         });
         var erp = Erp(new ItemMovimentacaoErpDto
         {
-            Ean = "7899259880005", NCM = "99999999", Unidade = "UN", Quantidade = 10m, ValorUnitario = 10m, ValorTotal = 100m
+            Ean = "7899259880005",
+            NCM = "99999999",
+            Unidade = "UN",
+            Quantidade = 10m,
+            ValorUnitario = 10m,
+            ValorTotal = 100m
         });
 
         var analise = Novo().Analisar(nota, erp, ncmVemDoCadastro: true);
@@ -300,8 +318,14 @@ public class NormalizadorErpTests
     }
 
     private static AnalisadorDocumento Novo() =>
-        new(new ConciliacaoEngine(new IConciliacaoRegra[]
-        {
-            new ValorUnitarioRegra(), new QuantidadeRegra(), new NcmRegra()
-        }));
+      new(new ConciliacaoEngine(new IConciliacaoRegra[]
+      {
+          new QuantidadeRegra(),
+          new ValorUnitarioRegra(),
+          new NcmRegra(),
+          new CfopRegra(),
+          new UnidadeMedidaRegra()
+      }, new CalculadoraImpactoService()));
+
+
 }

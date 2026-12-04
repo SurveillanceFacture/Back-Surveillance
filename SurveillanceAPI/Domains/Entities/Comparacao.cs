@@ -1,4 +1,5 @@
-﻿using SurveillanceAPI.Exceptions;
+﻿using SurveillanceAPI.Domains.Entities;
+using SurveillanceAPI.Exceptions;
 
 namespace SurveillanceAPI.Domains;
 
@@ -6,7 +7,7 @@ public class Comparacao
 {
     public long ComparacaoId { get; private set; }
     public Guid LojaId { get; private set; }
-    public Guid AuditorUsuarioId { get; private set; }   
+    public Guid AuditorUsuarioId { get; private set; }
     public string ChaveDocumento { get; private set; } = null!;
     public string HashXml { get; private set; } = null!;
     public StatusComparacao Status { get; private set; }
@@ -46,7 +47,7 @@ public class Comparacao
 
         if (chaveDocumento.Trim().Length > 44)
             throw new DomainException("Chave do documento inválida.");
-        
+
         LojaId = lojaId;
         AuditorUsuarioId = auditorUsuarioId;
         ChaveDocumento = chaveDocumento.Trim();
@@ -64,12 +65,54 @@ public class Comparacao
         DataComparacao = DateTime.UtcNow;
     }
 
-    public void AdicionarDivergencia(string campo, string? valorXml,
-        GravidadeDivergencia gravidade)
+    public decimal ImpactoFinanceiroTotal => _divergencias.Sum(d => d.ImpactoFinanceiro?? 0m);
+
+    public void AdicionarDivergencia(
+        string tipoDivergencia,
+        string campo,
+        string? valorXml,
+        string? valorErp,
+        decimal impactoFinanceiro,
+        GravidadeDivergencia gravidade,
+        int? numeroItem = null,
+        string? codigoProduto = null,
+        string? ean = null)
     {
-        _divergencias.Add(new Divergencia(campo,valorXml, gravidade));
+        var divergencia = new Divergencia(
+            ComparacaoId,
+            tipoDivergencia,
+            campo,
+            valorXml,
+            valorErp,
+            impactoFinanceiro,
+            gravidade,
+            numeroItem,
+            codigoProduto,
+            ean);
+
+        _divergencias.Add(divergencia);
         Status = StatusComparacao.ComDivergencias;
     }
+
+    public void RecalcularStatus()
+    {
+        if (Divergencias.Count == 0)
+        {
+            Status = StatusComparacao.Conforme;
+            return;
+        }
+
+        if (Divergencias.All(d => d.Status is StatusDivergencia.Resolvida or StatusDivergencia.Justificada))
+        {
+            Status = StatusComparacao.Regularizada;
+            return;
+        }
+
+        Status = StatusComparacao.ComDivergencias;
+    }
+
+
+
 
     public void AdicionarDivergencia(int numeroItem, string? codigoProduto, string? ean, string campo,
         string? valorXml, string? valorErp, GravidadeDivergencia gravidade,
@@ -82,18 +125,5 @@ public class Comparacao
             cfop, transcricao, transcricaoGeradaPorIa, motivoSemCorrecao,
             tipo, impactoFinanceiro, impactoUnidades, porQueImporta));
         Status = StatusComparacao.ComDivergencias;
-    }
-    
-    public void RecalcularStatus()
-    {
-        if (_divergencias.Count == 0)
-        {
-            Status = StatusComparacao.Conforme;
-            return;
-        }
-
-        Status = _divergencias.All(d => d.Status is StatusDivergencia.Resolvida or StatusDivergencia.Justificada)
-            ? StatusComparacao.Regularizada
-            : StatusComparacao.ComDivergencias;
     }
 }

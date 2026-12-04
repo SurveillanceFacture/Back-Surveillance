@@ -12,7 +12,10 @@ public class NotaFiscalDto
     public int NumeroNota { get; init; } 
 
     [JsonPropertyName("serie")]
-    public int Serie { get; init; } 
+    public int Serie { get; init; }
+
+    [JsonPropertyName("tipo_operacao")]
+    public string TipoOperacao { get; init; } = string.Empty;
 
     [JsonPropertyName("data_emissao")]
     public DateTimeOffset DataEmissao { get; init; } 

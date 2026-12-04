@@ -4,8 +4,6 @@ using SurveillanceAPI.Domains;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
-using SurveillanceAPI.Services.Engine;
-
 namespace SurveillanceAPI.Applications.Upload;
 
 public static class ComposicaoAnalise
@@ -74,38 +72,65 @@ public static class ComposicaoAnalise
         : new AnaliseDocumento(principal.Divergencias.Concat(extras).ToList(), principal.Planos);
 }
 
-// Transforma as pendências do normalizador em achados de cadastro (catálogo e unidade) e tira da análise
-// a quantidade e o valor unitário dos itens que não puderam ir para a unidade de estoque: comparar CX com UN
-// só produziria divergências falsas. O que o catálogo não explica continua sendo conferido normalmente.
-private static AnaliseDocumento Ajustar(
-    AnaliseDocumento analise, IReadOnlyList<PendenciaNormalizacao> pendencias)
-{
-    if (pendencias.Count == 0) return analise;
+    // Transforma as pendências do normalizador em achados de cadastro (catálogo e unidade) e tira da análise
+    // a quantidade e o valor unitário dos itens que não puderam ir para a unidade de estoque: comparar CX com UN
+    // só produziria divergências falsas. O que o catálogo não explica continua sendo conferido normalmente.
+    private static AnaliseDocumento Ajustar(
+        AnaliseDocumento analise, IReadOnlyList<PendenciaNormalizacao> pendencias)
+    {
+        if (pendencias.Count == 0) return analise;
 
-    var semConversao = pendencias
-        .Where(p => p.Tipo is TiposPendencia.ProdutoNaoCadastrado or TiposPendencia.UnidadeSemFator)
-        .Select(p => p.NumeroItem)
-        .ToHashSet();
+        var semConversao = pendencias
+            .Where(p => p.Tipo is TiposPendencia.ProdutoNaoCadastrado or TiposPendencia.UnidadeSemFator)
+            .Select(p => p.NumeroItem)
+            .ToHashSet();
 
-    var mantidas = analise.Divergencias
-        .Where(a => !(a.Divergencia.NumeroItem is { } n
-                      && semConversao.Contains(n)
-                      && (a.Divergencia.CampoComparado is "Quantidade" or "ValorUnitario")))
-        .ToList();
+        var naoCadastradosNota = pendencias
+            .Where(p => p.Tipo == TiposPendencia.ProdutoNaoCadastrado)
+            .Select(p => p.NumeroItem)
+            .ToHashSet();
 
-    mantidas.AddRange(pendencias
-        .Distinct()
-        .Select(AchadoDePendencia)
-        .OfType<DivergenciaAnalisada>());
+        var naoCadastradosErp = pendencias
+            .Where(p => p.Tipo == TiposPendencia.ProdutoErpNaoCadastrado && !string.IsNullOrWhiteSpace(p.CodigoProduto))
+            .Select(p => p.CodigoProduto!.Trim())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-    var planos = analise.Planos
-        .Where(pl => mantidas.Any(a => a.Alteracao is not null && a.Alvo == pl.Alvo))
-        .ToList();
+        var mantidas = analise.Divergencias
+            .Where(a =>
+            {
+                var d = a.Divergencia;
 
-    return new AnaliseDocumento(mantidas, planos);
-}
+                if (d.NumeroItem is { } n && semConversao.Contains(n)
+                    && (d.CampoComparado is "Quantidade" or "ValorUnitario" or "Unidade" or "UnidadeMedida"))
+                    return false;
 
-private static DivergenciaAnalisada? AchadoDePendencia(PendenciaNormalizacao p)
+                if (d.NumeroItem is { } itemNota && naoCadastradosNota.Contains(itemNota)
+                    && d.TipoDivergencia is "ItemNaoLancadoNoErp" or "ItemAusenteNoErp")
+                    return false;
+
+                if (d.TipoDivergencia == Core.Engine.ConciliacaoEngine.TipoItemSomenteNoErp
+                   && naoCadastradosErp.Count > 0
+                   && (string.IsNullOrWhiteSpace(d.CodigoProduto)
+                       || naoCadastradosErp.Contains(d.CodigoProduto.Trim())))
+                    return false;
+
+                return true;
+            })
+            .ToList();
+
+        mantidas.AddRange(pendencias
+            .Distinct()
+            .Select(AchadoDePendencia)
+            .OfType<DivergenciaAnalisada>());
+
+        var planos = analise.Planos
+            .Where(pl => mantidas.Any(a => a.Alteracao is not null && a.Alvo == pl.Alvo))
+            .ToList();
+
+        return new AnaliseDocumento(mantidas, planos);
+    }
+
+    private static DivergenciaAnalisada? AchadoDePendencia(PendenciaNormalizacao p)
 {
     var ean = string.IsNullOrWhiteSpace(p.Ean) ? null : p.Ean;
 

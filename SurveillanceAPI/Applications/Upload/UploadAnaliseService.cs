@@ -310,7 +310,7 @@ public class UploadAnaliseService
 
             var emTratamento =
                 anteriores.Any(c => c.Divergencias.Any(d => d.Status != StatusDivergencia.Aberta))
-                || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(h.DivergenciaId), ct)
+                || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(1L), ct)
                 || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
 
             if (emTratamento)

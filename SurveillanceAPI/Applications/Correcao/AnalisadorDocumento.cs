@@ -1,11 +1,11 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using SurveillanceAPI.Core.Engine;
 using SurveillanceAPI.Domains;
 using SurveillanceAPI.Dto.ApiUpload.ERP;
 using SurveillanceAPI.Dto.ApiUpload.Xml;
 using SurveillanceAPI.Dto.ApiUpload.XML;
 using SurveillanceAPI.Exceptions;
-using SurveillanceAPI.Services.Engine;
 
 namespace SurveillanceAPI.Applications.Correcao;
 
@@ -68,7 +68,7 @@ public sealed class AnalisadorDocumento
             }
         }
 
-        var divergencias = _engine.Conciliar(Guid.Empty, nota.Itens, itensErp.Select(x => x.Item).ToList());
+        var divergencias = _engine.Conciliar(1L, nota.Itens, itensErp.Select(x => x.Item).ToList());
 
         var candidatas = divergencias
             .Select(d => Preparar(d, nota, itensErp, idsRepetidos, ncmVemDoCadastro))

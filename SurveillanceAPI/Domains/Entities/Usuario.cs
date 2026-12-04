@@ -18,7 +18,7 @@ namespace SurveillanceAPI.Domains
         public string? HashTokenRedefinicao { get; private set; }
         public DateTime? TokenRedefinicaoExpiraEm { get; private set; }
         public int TipoUsuarioId { get; private set; }
-        public TipoUsuario TipoUsuario { get; private set; } 
+        public TipoUsuario TipoUsuario { get; set; } = null!;
         public DateTime? FotoAtualizadaEm { get; private set; }
         
         private Usuario() { }

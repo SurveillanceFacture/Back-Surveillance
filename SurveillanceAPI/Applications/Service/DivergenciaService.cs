@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Applications.Correcao;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.DivergenciaDto;
 using SurveillanceAPI.Dto.UsuarioDto;
 using SurveillanceAPI.Exceptions;
@@ -78,7 +79,7 @@ public class DivergenciaService
                 Gravidade = d.Gravidade,
                 Status = d.Status,
                 Campo = d.CampoComparado,
-                NumeroItem = d.NumeroItem,
+                NumeroItem = d.NumeroItem??0,
                 Ean = d.Ean,
                 NumeroNota = d.Comparacao.NumeroNota,
                 CnpjEmitente = d.Comparacao.CnpjEmitente,
@@ -116,7 +117,7 @@ public class DivergenciaService
                 Gravidade = d.Gravidade,
                 Status = d.Status,
                 Campo = d.CampoComparado,
-                NumeroItem = d.NumeroItem,
+                NumeroItem = d.NumeroItem??0,
                 CodigoProduto = d.CodigoProduto,
                 Ean = d.Ean,
                 NumeroNota = d.Comparacao.NumeroNota,

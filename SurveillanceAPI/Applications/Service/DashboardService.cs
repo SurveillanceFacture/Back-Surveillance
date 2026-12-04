@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.DashboardDto;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Infraestructure.Persistence;

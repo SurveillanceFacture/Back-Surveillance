@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 using SurveillanceAPI.Dto.ComparacaoDto;
 using SurveillanceAPI.Dto.CorrecaoDto;
 using SurveillanceAPI.Exceptions;
@@ -80,7 +81,7 @@ public class DiagnosticoService
             DivergenciaId = d.DivergenciaId,
             Titulo = Titulo(d),
             Campo = d.CampoComparado,
-            NumeroItem = d.NumeroItem,
+            NumeroItem = d.NumeroItem??0,
             Ean = d.Ean,
             Gravidade = d.Gravidade,
             Status = d.Status,

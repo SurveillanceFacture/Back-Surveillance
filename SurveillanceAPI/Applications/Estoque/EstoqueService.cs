@@ -97,6 +97,6 @@ public class EstoqueService
                 l.Itens.Select(i => new ItemLancamentoEstoque(i.Produto, i.Quantidade)).ToList()))
             .ToList();
 
-        return EstoqueCalculo.Calcular(ate, saldos, notas, lancamentos, canceladas, produtos, nomes);
+        return EstoqueCalculo.Calcular(ate!, saldos, notas, lancamentos, canceladas, produtos, nomes);
     }
 }

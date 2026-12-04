@@ -77,7 +77,9 @@ public static class NormalizadorErp
         var ean = (item.Ean ?? string.Empty).Trim();
         var unidade = (item.Unidade ?? string.Empty).Trim();
 
-        if (ean.Length == 0 || !porEan.TryGetValue(ean, out var produto))
+        if (ean.Length == 0) return item;
+
+        if (!porEan.TryGetValue(ean, out var produto))
         {
             pendencias.Add(new PendenciaNormalizacao(TiposPendencia.ProdutoNaoCadastrado, item.NumeroItem, ean, unidade));
             return item;
@@ -91,7 +93,7 @@ public static class NormalizadorErp
             {
                 NumeroItem = item.NumeroItem,
                 CodigoProduto = item.CodigoProduto,
-                Ean = item.Ean,
+                Ean = item.Ean!,
                 NCM = item.NCM,
                 CFOP = item.CFOP,
                 Descricao = item.Descricao,
@@ -138,7 +140,7 @@ public static class NormalizadorErp
 
         return new ItemMovimentacaoErpDto
         {
-            CodigoProduto = item.CodigoProduto,
+            CodigoProduto = item.CodigoProduto!,
             Quantidade = item.Quantidade,
             Unidade = item.Unidade,
             ValorUnitario = item.ValorUnitario,

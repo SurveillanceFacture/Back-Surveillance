@@ -2,11 +2,11 @@ using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
+using SurveillanceAPI.Core.Email;
 using SurveillanceAPI.Dto;
 using SurveillanceAPI.Exceptions;
 using SurveillanceAPI.Inteface;
 using SurveillanceAPI.Interface;
-using SurveillanceAPI.Services.Email;
 
 namespace SurveillanceAPI.Applications.Service;
 

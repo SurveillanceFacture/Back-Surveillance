@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SurveillanceAPI.Domains;
+using SurveillanceAPI.Domains.Entities;
 
 namespace SurveillanceAPI.Infraestructure.Persistence;
 
