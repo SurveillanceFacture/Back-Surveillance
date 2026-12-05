@@ -246,10 +246,10 @@ namespace SurveillanceAPI.Migrations
                     b.ToTable("CorrecaoErp", (string)null);
                 });
 
-            modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
+            modelBuilder.Entity("SurveillanceAPI.Domains.Entities.Divergencia", b =>
                 {
-                    b.Property<Guid>("DivergenciaId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<long>("DivergenciaId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("AcaoRecomendada")
                         .HasMaxLength(500)
@@ -290,7 +290,7 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<decimal?>("ImpactoFinanceiro")
+                    b.Property<decimal>("ImpactoFinanceiro")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -302,7 +302,7 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<int>("NumeroItem")
+                    b.Property<int?>("NumeroItem")
                         .HasColumnType("int");
 
                     b.Property<string>("Observacao")
@@ -325,6 +325,11 @@ namespace SurveillanceAPI.Migrations
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
 
+                    b.Property<string>("TipoDivergencia")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Transcricao")
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
@@ -341,8 +346,6 @@ namespace SurveillanceAPI.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.HasKey("DivergenciaId");
-
-                    b.HasIndex("Gravidade");
 
                     b.HasIndex("ResolvidoPorUsuarioId");
 
@@ -512,8 +515,8 @@ namespace SurveillanceAPI.Migrations
                     b.Property<DateTime>("DataAlteracao")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("DivergenciaId")
-                        .HasColumnType("uniqueidentifier");
+                    b.Property<long>("DivergenciaId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("Observacao")
                         .HasMaxLength(1000)
@@ -943,7 +946,7 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("Comparacao");
                 });
 
-            modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
+            modelBuilder.Entity("SurveillanceAPI.Domains.Entities.Divergencia", b =>
                 {
                     b.HasOne("SurveillanceAPI.Domains.Comparacao", "Comparacao")
                         .WithMany("Divergencias")
@@ -1011,7 +1014,7 @@ namespace SurveillanceAPI.Migrations
 
             modelBuilder.Entity("SurveillanceAPI.Domains.HistoricoDivergencia", b =>
                 {
-                    b.HasOne("SurveillanceAPI.Domains.Divergencia", "Divergencia")
+                    b.HasOne("SurveillanceAPI.Domains.Entities.Divergencia", "Divergencia")
                         .WithMany("Historico")
                         .HasForeignKey("DivergenciaId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1104,7 +1107,7 @@ namespace SurveillanceAPI.Migrations
                     b.Navigation("Divergencias");
                 });
 
-            modelBuilder.Entity("SurveillanceAPI.Domains.Divergencia", b =>
+            modelBuilder.Entity("SurveillanceAPI.Domains.Entities.Divergencia", b =>
                 {
                     b.Navigation("Historico");
                 });

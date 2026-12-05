@@ -192,7 +192,7 @@ builder.Services.AddOpenApi(options =>
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    
+
     o.OnRejected = async (ctx, ct) =>
     {
         if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retry))
@@ -227,13 +227,8 @@ if (usarForwardedHeaders)
 
 app.UseExceptionHandler();
 
-    app.MapOpenApi();
-    app.UseSwaggerUI(options =>
-    {
-        options.SwaggerEndpoint("/openapi/v1.json", "SurveillanceAPI v1");
-    });
-
-
+// OpenAPI + Swagger UI: registrados UMA única vez, somente em Development.
+// (Antes havia um bloco duplicado fora do if, causando AmbiguousMatchException.)
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -241,15 +236,15 @@ if (app.Environment.IsDevelopment())
     {
         options.SwaggerEndpoint("/openapi/v1.json", "SurveillanceAPI v1");
     });
-
 }
+
 await DbSeeder.SeedAdminAsync(app.Services, app.Configuration);
 
 app.UseHttpsRedirection();
 
 app.UseCors();
 
-app.UseAuthentication();  
+app.UseAuthentication();
 
 app.Use(async (context, next) =>
 {
@@ -295,11 +290,9 @@ static bool SenhaAlteradaDepoisDoToken(Usuario u, DateTime? emitidoEm)
     if (u.SenhaAlteradaEm is not { } alteradaEm)
         return false;
 
-    
     if (emitidoEm is null)
         return true;
 
-   
     var limite = alteradaEm.Ticks - alteradaEm.Ticks % TimeSpan.TicksPerSecond;
     return emitidoEm.Value.Ticks < limite;
 }
