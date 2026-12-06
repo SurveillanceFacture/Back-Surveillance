@@ -6,6 +6,7 @@ public interface ILojaRepository
 {
     Task<Loja?> ObterPorIdAsync(Guid id, CancellationToken ct);
     Task<bool> CnpjExisteAsync(string cnpj, Guid? ignorarLojaId, CancellationToken ct);
+    Task<bool> CodigoErpEmUsoAsync(Guid auditorId, string codigo, Guid? ignorarLojaId, CancellationToken ct);
     Task<bool> GerenteVinculadoAsync(Guid gerenteId, Guid? ignorarLojaId, CancellationToken ct);
 
     Task<(IReadOnlyList<Loja> Itens, int Total)> ListarAsync(

@@ -49,11 +49,29 @@ public class CorrecaoService
 
         var erp = LerErp(erpNode);
         ValidarLojaDoErp(erp, loja);
+        var chave = ChaveDfe.Normalizar(nota.ChaveAcesso);
+                var hashDaNota = HashNota(nota);
+                var agora = DateTime.UtcNow;
+        
+                    var vigente = await _db.CorrecoesErp
+                                               .Where(c => c.LojaId == loja.LojaId
+                                   && c.UsuarioId == usuarioId
+                                     && c.Status == StatusCorrecaoErp.Proposta
+                                     && c.ExpiraEm > agora
+                                     && c.Comparacao.ChaveDocumento == chave
+                                     && c.Comparacao.HashXml == hashDaNota)
+                                              .Select(c => (long?)c.ComparacaoId)
+                        .FirstOrDefaultAsync(ct);
+        
+                    if (vigente is not null)
+                        throw new DomainException.ConflitoException(
+                            $"Já existe uma proposta vigente para esta nota (comparacaoId {vigente}). " +
+                            $"Consulte GET /api/comparacoes/{vigente}/diagnostico ou aguarde expirar.");
 
         var analise = _analisador.Analisar(nota, erp);
         var transcricao = await _transcritor.TranscreverAsync(analise, ct);
 
-        var agora = DateTime.UtcNow;
+      
         var hashErp = HashJson(erpNode);
 
         var comparacao = new Comparacao(

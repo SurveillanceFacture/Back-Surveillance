@@ -300,7 +300,7 @@ public class UploadAnaliseService
         // Análise anterior desta nota: só dá para trocar se ninguém começou a tratá-la.
         var anteriores = await _db.Comparacoes
             .Include(c => c.Divergencias)
-            .Where(c => c.AuditorUsuarioId == auditorId && c.LojaId == loja.LojaId && c.ChaveDocumento == chave)
+            .Where(c => c.LojaId == loja.LojaId && c.ChaveDocumento == chave)            
             .ToListAsync(ct);
 
         if (anteriores.Count > 0)
