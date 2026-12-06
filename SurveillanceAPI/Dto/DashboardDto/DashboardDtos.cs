@@ -13,9 +13,9 @@ public enum PeriodoDashboard
 }
 
 public class FiltroDashboardDto
-{
-    [EnumDataType(typeof(PeriodoDashboard))]
-    public PeriodoDashboard Periodo { get; init; } = PeriodoDashboard.Ultimos30Dias;
+    {
+        [EnumDataType(typeof(PeriodoDashboard))]
+        public PeriodoDashboard Periodo { get; init; } = PeriodoDashboard.Ultimos30Dias;
 
     public Guid? LojaId { get; init; }
 

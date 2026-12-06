@@ -91,6 +91,11 @@ public class LojaRepository : ILojaRepository
         _db.Lojas.AnyAsync(l => l.StatusLoja &&
                                 (l.AuditorUsuarioId == usuarioId || l.GerenteUsuarioId == usuarioId), ct);
     
+    public Task<bool> CodigoErpEmUsoAsync(Guid auditorId, string codigo, Guid? ignorarLojaId, CancellationToken ct) =>
+        _db.Lojas.AnyAsync(l => l.AuditorUsuarioId == auditorId
+                                && l.CodigoErp == codigo
+                                && (ignorarLojaId == null || l.LojaId != ignorarLojaId.Value), ct);
+    
     public async Task<IReadOnlyList<Loja>> ListarAtivasPorUsuariosAsync(
         IReadOnlyCollection<Guid> usuarioIds, CancellationToken ct)
     {

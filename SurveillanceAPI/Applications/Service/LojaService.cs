@@ -34,10 +34,12 @@ public class LojaService
         var auditorId = dto.AuditorUsuarioId ?? Guid.Empty;
         var gerenteId = dto.GerenteUsuarioId ?? Guid.Empty;
 
-        // Toda loja tem auditor E gerente
+        
         await ValidarAuditorAsync(auditorId, ct);
         await ValidarGerenteAsync(gerenteId, null, ct);
-
+        if (!string.IsNullOrWhiteSpace(dto.CodigoErp)) 
+            await ValidarCodigoErpAsync(auditorId, dto.CodigoErp, null, ct);
+        
         var loja = new Loja(dto.RazaoSocial, dto.Cnpj, auditorId, gerenteId, adminId);
         loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
         loja.DefinirCodigoErp(dto.CodigoErp);
@@ -61,7 +63,9 @@ public class LojaService
 
         if (gerenteId != loja.GerenteUsuarioId)
             await ValidarGerenteAsync(gerenteId, id, ct);
-
+        var codigoFinal = dto.CodigoErp ?? loja.CodigoErp;
+                if (!string.IsNullOrWhiteSpace(codigoFinal))
+                        await ValidarCodigoErpAsync(auditorId, codigoFinal, id, ct);
         loja.AlterarRazaoSocial(dto.RazaoSocial);
         loja.TrocarAuditor(auditorId);
         loja.TrocarGerente(gerenteId);
@@ -218,4 +222,12 @@ public class LojaService
         MetaMensalNotas = l.MetaMensalNotas,
         CodigoErp = l.CodigoErp
     };
+    
+    private async Task ValidarCodigoErpAsync(Guid auditorId, string codigo, Guid? ignorarLojaId, CancellationToken ct)
+    {
+        var normalizado = codigo.Trim().ToUpperInvariant();   // a entidade grava em maiúsculas
+        if (await _lojas.CodigoErpEmUsoAsync(auditorId, normalizado, ignorarLojaId, ct))
+            throw new DomainException.ConflitoException(
+                $"O auditor já tem outra loja com o código ERP '{normalizado}'.");
+    }
 }

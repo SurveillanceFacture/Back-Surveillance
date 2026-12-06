@@ -41,7 +41,7 @@ public class FechamentoService
 
         var notas = (await _db.NotasFiscaisRegistradas
                 .AsNoTracking()
-                .Where(n => n.AuditorUsuarioId == auditorId && idsLojas.Contains(n.LojaId))
+                .Where(n => idsLojas.Contains(n.LojaId))
                 .Select(n => new
                 {
                     n.Chave, n.LojaId, n.Competencia, n.Tipo, n.NumeroNota,
