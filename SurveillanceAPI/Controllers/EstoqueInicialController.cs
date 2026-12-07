@@ -11,7 +11,7 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/estoque-inicial")]
-[Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
+[Authorize(Roles = "Auditor,Gerente")]
 public class EstoqueInicialController : ControllerBase
 {
     private readonly EstoqueInicialService _service;

@@ -11,7 +11,7 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/erp")]
-[Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
+[Authorize(Roles = "Auditor,Gerente")]
 public class ErpController : ControllerBase
 {
     private readonly ErpService _service;

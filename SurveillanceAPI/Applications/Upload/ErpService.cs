@@ -71,7 +71,7 @@ public class ErpService
     public async Task<IReadOnlyList<ErpMesResumoDto>> ListarAsync(Guid auditorId, CancellationToken ct) =>
         await (from e in _db.ErpMeses.AsNoTracking()
                join l in _db.Lojas.AsNoTracking() on e.LojaId equals l.LojaId
-               where l.AuditorUsuarioId == auditorId
+               where (l.AuditorUsuarioId == auditorId || l.GerenteUsuarioId == auditorId)
                orderby l.RazaoSocial, e.Competencia descending
                select new ErpMesResumoDto
                {
@@ -144,7 +144,7 @@ public class ErpService
         var codigo = erp.Loja.Codigo.Trim();
 
         var lojas = await _db.Lojas
-            .Where(l => l.AuditorUsuarioId == auditorId && l.StatusLoja)
+            .Where(l => (l.AuditorUsuarioId == auditorId || l.GerenteUsuarioId == auditorId) && l.StatusLoja)
             .ToListAsync(ct);
 
         var candidatas = lojas

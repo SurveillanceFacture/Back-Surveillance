@@ -11,7 +11,7 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/lojas/{lojaId:guid}/catalogo")]
-[Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
+[Authorize(Roles = "Auditor,Gerente")]
 public class CatalogoController : ControllerBase
 {
     private readonly CatalogoService _service;
@@ -20,7 +20,6 @@ public class CatalogoController : ControllerBase
     private Guid UsuarioLogadoId => Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
         ? id : throw new DomainException("Credenciais inválidas.");
 
-    /// <summary>Substitui integralmente o catálogo somente da loja indicada.</summary>
     [HttpPut]
     [EnableRateLimiting("conciliacao")]
     [RequestSizeLimit(6_000_000)]

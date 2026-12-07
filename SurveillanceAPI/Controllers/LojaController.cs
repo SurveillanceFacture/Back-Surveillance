@@ -13,7 +13,7 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/lojas")]
-[Authorize]   // qualquer usuário logado; o serviço filtra por perfil. Gestão exige Administrador
+[Authorize]   
 public class LojaController : ControllerBase
 {
     private const string Admin = nameof(TipoUsuarioEnum.Administrador);
@@ -65,9 +65,8 @@ public class LojaController : ControllerBase
         return Ok(await _service.AtualizarAsync(id, dto, ct));
     }
 
-    // A meta mensal é do gerente: só ele, na própria loja. Auditor e administrador consultam (GET).
     [HttpPut("{id:guid}/meta")]
-    [Authorize(Roles = Gerente)]
+    [Authorize(Roles = "Auditor,Gerente")]
     [ProducesResponseType(typeof(LerLojaDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -96,7 +95,6 @@ public class LojaController : ControllerBase
         return NoContent();
     }
 
-    // ---------- Consulta (cada perfil vê o que é seu) ----------
 
     [HttpGet]
     [ProducesResponseType(typeof(PaginaDto<LerLojaDto>), StatusCodes.Status200OK)]

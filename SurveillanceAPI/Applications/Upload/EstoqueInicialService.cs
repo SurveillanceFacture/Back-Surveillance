@@ -38,7 +38,7 @@ public sealed class EstoqueInicialService
 
         ValidarEstrutura(dto);
         var lojasAuditor = await _db.Lojas.AsNoTracking()
-            .Where(l => l.AuditorUsuarioId == auditorId && l.StatusLoja && l.CodigoErp != null)
+            .Where(l => (l.AuditorUsuarioId == auditorId || l.GerenteUsuarioId == auditorId) && l.StatusLoja && l.CodigoErp != null)
             .ToListAsync(ct);
 
         var codigoNoArquivo = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -136,7 +136,7 @@ public sealed class EstoqueInicialService
     {
         var dados = await _db.EstoquesIniciais.AsNoTracking().Include(e => e.Itens)
             .Join(_db.Lojas.AsNoTracking(), e => e.LojaId, l => l.LojaId, (e, l) => new { e, l })
-            .Where(x => x.l.AuditorUsuarioId == auditorId)
+            .Where(x => (x.l.AuditorUsuarioId == auditorId || x.l.GerenteUsuarioId == auditorId))
             .OrderByDescending(x => x.e.DataReferencia).ThenBy(x => x.l.RazaoSocial).ToListAsync(ct);
         return dados.Select(x => new EstoqueInicialResumoDto
         {

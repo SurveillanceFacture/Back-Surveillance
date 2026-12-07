@@ -52,7 +52,7 @@ public class CatalogoService
     private async Task ValidarAcessoLojaAsync(Guid auditorId, Guid lojaId, CancellationToken ct)
     {
         var existe = await _db.Lojas.AsNoTracking().AnyAsync(
-            l => l.LojaId == lojaId && l.AuditorUsuarioId == auditorId && l.StatusLoja, ct);
+            l => l.LojaId == lojaId && (l.AuditorUsuarioId == auditorId || l.GerenteUsuarioId == auditorId) && l.StatusLoja, ct);
         if (!existe) throw new DomainException("Loja não encontrada ou sem acesso.");
     }
 
