@@ -7,8 +7,7 @@ using SurveillanceAPI.Infraestructure.Persistence;
 
 namespace SurveillanceAPI.Applications.Ranking;
 
-// Une as divergências guardadas pelo upload com os lançamentos do ERP que não têm nota (esses não viram
-// divergência no upload, porque não há nota para analisar) e entrega à conta pura.
+
 public class RankingService
 {
     private const string TipoNcm = "NcmDiferente";
