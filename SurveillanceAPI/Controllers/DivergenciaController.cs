@@ -24,7 +24,6 @@ public class DivergenciaController : ControllerBase
             ? id
             : throw new DomainException("Credenciais Invalidas");
 
-    /// <summary>Lista paginada (tela "Divergências em XMLs fiscais"). Só lojas do auditor logado.</summary>
     [HttpGet]
     [ProducesResponseType(typeof(PaginaDto<DivergenciaListaItemDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PaginaDto<DivergenciaListaItemDto>>> Listar(
@@ -33,7 +32,6 @@ public class DivergenciaController : ControllerBase
         return Ok(await _service.ListarAsync(filtro, UsuarioLogadoId, ct));
     }
 
-    /// <summary>Detalhe (painel lateral da tela): valores, diferença, transcrição e histórico.</summary>
     [HttpGet("{id:long}")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -42,7 +40,6 @@ public class DivergenciaController : ControllerBase
         return Ok(await _service.ObterAsync(id, UsuarioLogadoId, ct));
     }
 
-    /// <summary>"Solicitar revisão": move a divergência de Aberta para EmAnalise.</summary>
     [HttpPost("{id:long}/revisao")]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
@@ -53,7 +50,6 @@ public class DivergenciaController : ControllerBase
         return Ok(await _service.IniciarRevisaoAsync(id, UsuarioLogadoId, ct));
     }
 
-    /// <summary>Encerra a divergência como resolvida (observação obrigatória).</summary>
     [HttpPost("{id:long}/resolver")]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
@@ -65,7 +61,6 @@ public class DivergenciaController : ControllerBase
         return Ok(await _service.ResolverAsync(id, UsuarioLogadoId, dto.Observacao, ct));
     }
 
-    /// <summary>Encerra a divergência como justificada (observação obrigatória).</summary>
     [HttpPost("{id:long}/justificar")]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]

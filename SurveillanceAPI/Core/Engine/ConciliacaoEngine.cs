@@ -40,7 +40,6 @@ public class ConciliacaoEngine
         foreach (var itemXml in itensXML)
         {
             var indiceErp = EncontrarIndiceErpDisponivel(itemXml, itensERP, indicesErpPareados);
-
             if (indiceErp < 0)
             {
                 divergencias.Add(new DivergenciasDto

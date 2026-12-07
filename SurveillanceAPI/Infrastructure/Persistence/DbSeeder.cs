@@ -7,10 +7,7 @@ namespace SurveillanceAPI.Infraestructure.Persistence;
 
 public static class DbSeeder
 {
-    /// <summary>
-    /// Cria um administrador inicial (só em Development) a partir de Seed:AdminEmail / Seed:AdminSenha.
-    /// Os valores vêm do user-secrets, nunca de arquivo versionado.
-    /// </summary>
+    
     public static async Task SeedAdminAsync(IServiceProvider services, IConfiguration config)
     {
         using var scope = services.CreateScope();

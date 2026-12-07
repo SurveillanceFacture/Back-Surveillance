@@ -173,15 +173,24 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+var permitirQualquerOrigem = builder.Configuration.GetValue<bool>("Cors:PermitirQualquerOrigem");
 var origens = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
-if (!builder.Environment.IsDevelopment() && origens.Length == 0)
-    throw new InvalidOperationException("Cors:Origins não configurado.");
 
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins(origens)
-    .WithHeaders("Authorization", "Content-Type")
-    .WithMethods("GET", "POST", "PUT", "DELETE")
-    .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
+if (!permitirQualquerOrigem && !builder.Environment.IsDevelopment() && origens.Length == 0)
+    throw new InvalidOperationException("Cors:Origins não configurado e Cors:PermitirQualquerOrigem desligado.");
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+{
+    p.WithHeaders("Authorization", "Content-Type")
+        .WithMethods("GET", "POST", "PUT", "DELETE")
+        .WithExposedHeaders("Content-Disposition")
+        .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+
+    if (permitirQualquerOrigem)
+        p.AllowAnyOrigin();
+    else
+        p.WithOrigins(origens);
+}));
 
 
 builder.Services.AddOpenApi(options =>
@@ -257,7 +266,7 @@ app.Use(async (context, next) =>
         {
             Status = StatusCodes.Status403Forbidden,
             Title = "Troca de senha obrigatória",
-            Detail = "Você está com uma senha temporária. Altere-a em PUT /api/usuarios/me/senha para continuar."
+            Detail = "Você está com uma senha temporária. Altere-a para continuar."
         });
         return;
     }
@@ -307,6 +316,12 @@ static void AdicionarPoliticaPorUsuario(RateLimiterOptions o, string nome, int p
 static bool RotaPermitidaComSenhaPendente(HttpRequest r)
 {
     var caminho = r.Path.Value?.TrimEnd('/') ?? "";
+
+    if (HttpMethods.IsPost(r.Method)
+        && (caminho.Equals("/api/autenticacao/login", StringComparison.OrdinalIgnoreCase)
+            || caminho.Equals("/api/autenticacao/esqueci-senha", StringComparison.OrdinalIgnoreCase)
+            || caminho.Equals("/api/autenticacao/redefinir-senha", StringComparison.OrdinalIgnoreCase)))
+        return true;
 
     return (HttpMethods.IsPut(r.Method) && caminho.Equals("/api/usuarios/me/senha", StringComparison.OrdinalIgnoreCase))
            || (HttpMethods.IsGet(r.Method) && caminho.Equals("/api/usuarios/me", StringComparison.OrdinalIgnoreCase));

@@ -25,6 +25,7 @@ public class LojaServiceMetaTests
         public Task SalvarAsync(CancellationToken ct) { Salvamentos++; return Task.CompletedTask; }
 
         public Task<bool> CnpjExisteAsync(string cnpj, Guid? ignorarLojaId, CancellationToken ct) => throw new NotImplementedException();
+        public Task<bool> CodigoErpEmUsoAsync(Guid auditorId, string codigo, Guid? ignorarLojaId, CancellationToken ct) => throw new NotImplementedException();
         public Task<bool> GerenteVinculadoAsync(Guid gerenteId, Guid? ignorarLojaId, CancellationToken ct) => throw new NotImplementedException();
         public Task<(IReadOnlyList<Loja> Itens, int Total)> ListarAsync(string? busca, bool? ativo, string? rede, Guid? auditorId, Guid? gerenteId, int pagina, int tamanho, CancellationToken ct) => throw new NotImplementedException();
         public Task<IReadOnlyList<Usuario>> ListarGerentesDisponiveisAsync(string? busca, Guid? lojaAtualId, int limite, CancellationToken ct) => throw new NotImplementedException();
