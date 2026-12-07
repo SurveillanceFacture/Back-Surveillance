@@ -317,6 +317,12 @@ static bool RotaPermitidaComSenhaPendente(HttpRequest r)
 {
     var caminho = r.Path.Value?.TrimEnd('/') ?? "";
 
+    if (HttpMethods.IsPost(r.Method)
+        && (caminho.Equals("/api/autenticacao/login", StringComparison.OrdinalIgnoreCase)
+            || caminho.Equals("/api/autenticacao/esqueci-senha", StringComparison.OrdinalIgnoreCase)
+            || caminho.Equals("/api/autenticacao/redefinir-senha", StringComparison.OrdinalIgnoreCase)))
+        return true;
+
     return (HttpMethods.IsPut(r.Method) && caminho.Equals("/api/usuarios/me/senha", StringComparison.OrdinalIgnoreCase))
            || (HttpMethods.IsGet(r.Method) && caminho.Equals("/api/usuarios/me", StringComparison.OrdinalIgnoreCase));
 }
