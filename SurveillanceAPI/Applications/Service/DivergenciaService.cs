@@ -10,7 +10,6 @@ using SurveillanceAPI.Infraestructure.Persistence;
 
 namespace SurveillanceAPI.Applications.Service;
 
-// Consulta de divergências. O auditor só enxerga as das lojas pelas quais é responsável.
 public class DivergenciaService
 {
     private readonly AppDbContext _db;
@@ -20,7 +19,11 @@ public class DivergenciaService
     private IQueryable<Divergencia> DoAuditor(Guid usuarioId) =>
         _db.Divergencias
             .AsNoTracking()
-            .Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId);
+            .Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId)
+            .Where(d => !_db.EventosFiscais.Any(e =>
+                e.AuditorUsuarioId == usuarioId
+                && e.TipoEvento == EventoFiscalRegistro.Cancelamento
+                && e.Chave == d.Comparacao.ChaveDocumento));
 
     public async Task<PaginaDto<DivergenciaListaItemDto>> ListarAsync(
         FiltroDivergenciaDto filtro, Guid usuarioId, CancellationToken ct)
@@ -44,7 +47,6 @@ public class DivergenciaService
 
         if (filtro.DataFim.HasValue)
         {
-            // inclui o dia inteiro quando só a data foi enviada
             var fim = filtro.DataFim.Value.TimeOfDay == TimeSpan.Zero
                 ? filtro.DataFim.Value.Date.AddDays(1)
                 : filtro.DataFim.Value;
@@ -105,7 +107,6 @@ public class DivergenciaService
 
     public async Task<DivergenciaDetalheDto> ObterAsync(long id, Guid usuarioId, CancellationToken ct)
     {
-        // Fora do escopo do auditor = "não encontrada", para não revelar que existe.
         var dto = await DoAuditor(usuarioId)
             .Where(d => d.DivergenciaId == id)
             .Select(d => new DivergenciaDetalheDto
@@ -157,9 +158,8 @@ public class DivergenciaService
         return dto;
     }
 
-    // ------------------------------------------------------------ ações de status
 
-    /// <summary>"Solicitar revisão": Aberta -> EmAnalise.</summary>
+
     public async Task<DivergenciaDetalheDto> IniciarRevisaoAsync(long id, Guid usuarioId, CancellationToken ct)
     {
         var d = await CarregarParaAlterarAsync(id, usuarioId, ct);
@@ -169,7 +169,6 @@ public class DivergenciaService
         return await ObterAsync(id, usuarioId, ct);
     }
 
-    /// <summary>Encerra como resolvida. Exige observação: não passa pela conferência do ERP.</summary>
     public async Task<DivergenciaDetalheDto> ResolverAsync(long id, Guid usuarioId, string observacao, CancellationToken ct)
     {
         var d = await CarregarParaAlterarAsync(id, usuarioId, ct);
@@ -179,7 +178,6 @@ public class DivergenciaService
         return await ObterAsync(id, usuarioId, ct);
     }
 
-    /// <summary>Encerra como justificada (divergência aceita), com a justificativa no histórico.</summary>
     public async Task<DivergenciaDetalheDto> JustificarAsync(long id, Guid usuarioId, string observacao, CancellationToken ct)
     {
         var d = await CarregarParaAlterarAsync(id, usuarioId, ct);
@@ -189,8 +187,7 @@ public class DivergenciaService
         return await ObterAsync(id, usuarioId, ct);
     }
 
-    // Com rastreamento, só de loja ativa do auditor, e com todas as divergências da análise
-    // carregadas para o RecalcularStatus enxergar o conjunto inteiro.
+    
     private async Task<Divergencia> CarregarParaAlterarAsync(long id, Guid usuarioId, CancellationToken ct) =>
         await _db.Divergencias
             .Include(x => x.Comparacao).ThenInclude(c => c.Divergencias)

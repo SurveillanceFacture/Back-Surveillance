@@ -7,8 +7,6 @@ using SurveillanceAPI.Infraestructure.Persistence;
 
 namespace SurveillanceAPI.Applications.Ranking;
 
-// Une as divergências guardadas pelo upload com os lançamentos do ERP que não têm nota (esses não viram
-// divergência no upload, porque não há nota para analisar) e entrega à conta pura.
 public class RankingService
 {
     private const string TipoNcm = "NcmDiferente";
@@ -43,13 +41,16 @@ public class RankingService
 
         var problemas = new List<ProblemaRanking>();
 
-        // ---- divergências guardadas (mês = mês de emissão da nota; fornecedor = emitente da compra) ----
         var divergencias = await (
                 from d in _db.Divergencias.AsNoTracking()
                 join c in _db.Comparacoes.AsNoTracking() on d.ComparacaoId equals c.ComparacaoId
                 join n in _db.NotasFiscaisRegistradas.AsNoTracking()
                     on new { c.LojaId, Chave = c.ChaveDocumento } equals new { n.LojaId, n.Chave }
                 where c.AuditorUsuarioId == auditorId
+                      && !_db.EventosFiscais.Any(e =>
+                          e.AuditorUsuarioId == auditorId
+                          && e.TipoEvento == EventoFiscalRegistro.Cancelamento
+                          && e.Chave == c.ChaveDocumento)
                 select new
                 {
                     d.Tipo,
@@ -74,7 +75,6 @@ public class RankingService
                 EhExposicao: d.Tipo == TipoNcm));
         }
 
-        // ---- lançamentos do ERP sem nota (mês = mês do lançamento; fornecedor = parceiro do lançamento) ----
         var chavesComNota = (await _db.NotasFiscaisRegistradas
                 .AsNoTracking()
                 .Where(n => n.AuditorUsuarioId == auditorId && idsLojas.Contains(n.LojaId))
@@ -95,7 +95,6 @@ public class RankingService
         var semNota = (await _erp.LerAsync(idsLojas, ct))
             .GroupBy(l => l.Chave, StringComparer.Ordinal)
             .Where(g => !chavesComNota.Contains(g.Key))
-            // um lançamento por chave: o excesso é "duplicado", não um problema novo
             .Select(g => g.OrderBy(l => l.DataLancamento).ThenBy(l => l.Id, StringComparer.Ordinal).First());
 
         foreach (var l in semNota)
