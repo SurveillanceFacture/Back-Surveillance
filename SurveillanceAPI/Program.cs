@@ -266,7 +266,7 @@ app.Use(async (context, next) =>
         {
             Status = StatusCodes.Status403Forbidden,
             Title = "Troca de senha obrigatória",
-            Detail = "Você está com uma senha temporária. Altere-a em PUT /api/usuarios/me/senha para continuar."
+            Detail = "Você está com uma senha temporária. Altere-a para continuar."
         });
         return;
     }
