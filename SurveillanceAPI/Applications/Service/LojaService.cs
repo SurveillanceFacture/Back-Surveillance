@@ -57,6 +57,7 @@ public class LojaService
         var auditorId = dto.AuditorUsuarioId ?? Guid.Empty;
         var gerenteId = dto.GerenteUsuarioId ?? Guid.Empty;
 
+        // Só valida o que mudou: não impede editar a razão social de uma loja cujo auditor já foi desativado
         if (auditorId != loja.AuditorUsuarioId)
             await ValidarAuditorAsync(auditorId, ct);
 
@@ -70,6 +71,7 @@ public class LojaService
         loja.TrocarGerente(gerenteId);
         loja.DefinirLocalizacao(dto.Rede, dto.Cidade, dto.Uf);
 
+        // Nulo = o cliente não enviou o campo: não apaga o que já existe.
         if (dto.CodigoErp is not null)
             loja.DefinirCodigoErp(dto.CodigoErp);
 
@@ -77,7 +79,10 @@ public class LojaService
         return Mapear(loja);
     }
 
-   
+    /// <summary>
+    /// Só o gerente da própria loja define a meta (auditor e administrador apenas leem).
+    /// Loja de outro gerente responde "não encontrada", como na consulta.
+    /// </summary>
     public async Task<LerLojaDto> DefinirMetaAsync(Guid id, int? metaMensalNotas, Guid gerenteId, CancellationToken ct)
     {
         var loja = await _lojas.ObterPorIdAsync(id, ct);
@@ -94,6 +99,7 @@ public class LojaService
         return Mapear(loja);
     }
 
+    /// <summary>"Excluir" = desativar: a loja tem histórico de comparações.</summary>
     public async Task DesativarAsync(Guid id, CancellationToken ct)
     {
         var loja = await ObterOuFalharAsync(id, ct);
@@ -112,6 +118,7 @@ public class LojaService
         await _lojas.SalvarAsync(ct);
     }
 
+    // ---------- Consulta (cada perfil enxerga só o que é seu) ----------
 
     public async Task<PaginaDto<LerLojaDto>> ListarAsync(
         FiltroLojaDto filtro, Guid usuarioId, string perfil, CancellationToken ct)
@@ -119,6 +126,7 @@ public class LojaService
         Guid? auditorId = perfil == PerfilAuditor ? usuarioId : null;
         Guid? gerenteId = perfil == PerfilGerente ? usuarioId : null;
 
+        // Perfil desconhecido não pode cair no "sem filtro" e enxergar tudo
         if (perfil != PerfilAdmin && auditorId is null && gerenteId is null)
             throw new DomainException("Perfil sem acesso às lojas.");
 
@@ -138,6 +146,7 @@ public class LojaService
     {
         var loja = await _lojas.ObterPorIdAsync(id, ct);
 
+        // Fora do escopo = "não encontrada", para não revelar que a loja existe
         if (loja is null || !PodeVer(loja, usuarioId, perfil))
             throw new DomainException.NaoEncontradoException("Loja não encontrada.");
 
@@ -154,6 +163,7 @@ public class LojaService
             .ToList();
     }
 
+    // ----------------- auxiliares -----------------
 
     private async Task<Loja> ObterOuFalharAsync(Guid id, CancellationToken ct) =>
         await _lojas.ObterPorIdAsync(id, ct)
