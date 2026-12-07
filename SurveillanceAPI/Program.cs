@@ -173,15 +173,24 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
+var permitirQualquerOrigem = builder.Configuration.GetValue<bool>("Cors:PermitirQualquerOrigem");
 var origens = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? [];
-if (!builder.Environment.IsDevelopment() && origens.Length == 0)
-    throw new InvalidOperationException("Cors:Origins não configurado.");
 
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => p
-    .WithOrigins(origens)
-    .WithHeaders("Authorization", "Content-Type")
-    .WithMethods("GET", "POST", "PUT", "DELETE")
-    .SetPreflightMaxAge(TimeSpan.FromMinutes(10))));
+if (!permitirQualquerOrigem && !builder.Environment.IsDevelopment() && origens.Length == 0)
+    throw new InvalidOperationException("Cors:Origins não configurado e Cors:PermitirQualquerOrigem desligado.");
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
+{
+    p.WithHeaders("Authorization", "Content-Type")
+        .WithMethods("GET", "POST", "PUT", "DELETE")
+        .WithExposedHeaders("Content-Disposition")
+        .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+
+    if (permitirQualquerOrigem)
+        p.AllowAnyOrigin();
+    else
+        p.WithOrigins(origens);
+}));
 
 
 builder.Services.AddOpenApi(options =>
