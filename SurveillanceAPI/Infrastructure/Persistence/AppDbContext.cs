@@ -27,6 +27,15 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
+
+
+        modelBuilder.Entity<Comparacao>()
+            .Property(c => c.ComparacaoId)
+            .UseHiLo("ComparacaoIdSeq");
+
+        modelBuilder.Entity<Divergencia>()
+            .Property(d => d.DivergenciaId)
+            .UseHiLo("DivergenciaIdSeq");
     }
     protected override void ConfigureConventions(ModelConfigurationBuilder cb)
     {
