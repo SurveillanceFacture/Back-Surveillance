@@ -22,6 +22,12 @@ namespace SurveillanceAPI.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("ComparacaoIdSeq")
+                .IncrementsBy(10);
+
+            modelBuilder.HasSequence("DivergenciaIdSeq")
+                .IncrementsBy(10);
+
             modelBuilder.Entity("SurveillanceAPI.Domains.CatalogoProduto", b =>
                 {
                     b.Property<Guid>("CatalogoProdutoId")
@@ -94,6 +100,8 @@ namespace SurveillanceAPI.Migrations
                 {
                     b.Property<long>("ComparacaoId")
                         .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseHiLo(b.Property<long>("ComparacaoId"), "ComparacaoIdSeq");
 
                     b.Property<Guid>("AuditorUsuarioId")
                         .HasColumnType("uniqueidentifier");
@@ -250,6 +258,8 @@ namespace SurveillanceAPI.Migrations
                 {
                     b.Property<long>("DivergenciaId")
                         .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseHiLo(b.Property<long>("DivergenciaId"), "DivergenciaIdSeq");
 
                     b.Property<string>("AcaoRecomendada")
                         .HasMaxLength(500)
