@@ -201,8 +201,7 @@ public class UploadAnaliseService
                 // Detalhe técnico só no log: a mensagem ao auditor não revela nada do servidor nem do arquivo.
                 _log.LogError(ex, "Falha inesperada ao analisar um XML do upload.");
                 _db.ChangeTracker.Clear();
-                resultados.Add(Recusado(pendente.Nome,
-                        $"[DEBUG] {ex.GetType().Name}: {ex.Message} | {ex.InnerException?.Message} | {ex.StackTrace?.Split('\n').FirstOrDefault()}"));
+                resultados.Add(Recusado(pendente.Nome, "Falha inesperada ao analisar este arquivo."));
             }
         }
 
@@ -311,8 +310,8 @@ public class UploadAnaliseService
 
             var emTratamento =
                 anteriores.Any(c => c.Divergencias.Any(d => d.Status != StatusDivergencia.Aberta))
-    || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(h.DivergenciaId), ct) 
-    || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
+                || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(h.DivergenciaId), ct)
+                || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
 
             if (emTratamento)
             {
@@ -460,7 +459,6 @@ public class UploadAnaliseService
         Motivo = motivo
     };
 
-    // O nome vem do cliente e volta na resposta: só o nome do arquivo, curto, sem caracteres de controle.
     private static string NomeSeguro(string? nome)
     {
         var simples = Path.GetFileName((nome ?? string.Empty).Replace('\\', '/'));
