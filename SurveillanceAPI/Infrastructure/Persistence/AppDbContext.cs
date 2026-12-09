@@ -31,11 +31,14 @@ public class AppDbContext : DbContext
 
         modelBuilder.Entity<Comparacao>()
             .Property(c => c.ComparacaoId)
-            .UseHiLo("ComparacaoIdSeq");
+            .UseHiLo("ComparacaoIdSeq")
+            .ValueGeneratedOnAdd();
+
 
         modelBuilder.Entity<Divergencia>()
             .Property(d => d.DivergenciaId)
-            .UseHiLo("DivergenciaIdSeq");
+            .UseHiLo("DivergenciaIdSeq")
+            .ValueGeneratedOnAdd();
     }
     protected override void ConfigureConventions(ModelConfigurationBuilder cb)
     {
