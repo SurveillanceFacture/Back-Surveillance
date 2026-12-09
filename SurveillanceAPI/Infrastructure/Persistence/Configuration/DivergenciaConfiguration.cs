@@ -10,7 +10,6 @@ public class DivergenciaConfiguration : IEntityTypeConfiguration<Divergencia>
     {
         builder.ToTable("Divergencia");
         builder.HasKey(d => d.DivergenciaId);
-        builder.Property(d => d.DivergenciaId).ValueGeneratedNever();
         builder.Property(d => d.CodigoProduto).HasMaxLength(500);
         builder.Property(d => d.Ean).HasMaxLength(500);
         builder.Property(d => d.TipoDivergencia).IsRequired().HasMaxLength(100);
