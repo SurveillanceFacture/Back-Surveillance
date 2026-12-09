@@ -101,7 +101,7 @@ public class Divergencia
         Ean = ean?.Trim();
         ValorJson = Truncar(valorErp);
         Tipo = tipo is { Length: > 60 } ? tipo[..60] : tipo;
-        ImpactoFinanceiro = impactoFinanceiro;
+        ImpactoFinanceiro = impactoFinanceiro ?? 0m;
         ImpactoUnidades = impactoUnidades;
         PorQueImporta = porQueImporta is { Length: > 300 } ? porQueImporta[..300] : porQueImporta;
     }
