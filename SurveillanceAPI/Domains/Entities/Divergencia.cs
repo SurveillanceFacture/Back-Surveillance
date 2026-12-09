@@ -62,7 +62,6 @@ public class Divergencia
         if (!Enum.IsDefined(gravidade))
             throw new DomainException("Gravidade inválida.");
 
-        DivergenciaId = 1L;
         ComparacaoId = comparacaoId;
         TipoDivergencia = tipoDivergencia.Trim();
         CampoComparado = campo.Trim();
