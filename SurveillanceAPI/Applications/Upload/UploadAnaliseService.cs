@@ -201,7 +201,8 @@ public class UploadAnaliseService
                 // Detalhe técnico só no log: a mensagem ao auditor não revela nada do servidor nem do arquivo.
                 _log.LogError(ex, "Falha inesperada ao analisar um XML do upload.");
                 _db.ChangeTracker.Clear();
-                resultados.Add(Recusado(pendente.Nome, "Falha inesperada ao analisar este arquivo."));
+                resultados.Add(Recusado(pendente.Nome,
+                        $"[DEBUG] {ex.GetType().Name}: {ex.Message} | {ex.InnerException?.Message} | {ex.StackTrace?.Split('\n').FirstOrDefault()}"));
             }
         }
 
@@ -310,8 +311,8 @@ public class UploadAnaliseService
 
             var emTratamento =
                 anteriores.Any(c => c.Divergencias.Any(d => d.Status != StatusDivergencia.Aberta))
-                || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(1L), ct)
-                || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
+    || await _db.HistoricosDivergencia.AnyAsync(h => divergenciaIds.Contains(h.DivergenciaId), ct) 
+    || await _db.CorrecoesErp.AnyAsync(c => comparacaoIds.Contains(c.ComparacaoId), ct);
 
             if (emTratamento)
             {
