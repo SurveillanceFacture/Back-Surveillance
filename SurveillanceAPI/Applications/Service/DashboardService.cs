@@ -150,11 +150,11 @@ public class DashboardService
         };
     }
 
-    // Soma das metas mensais das lojas ativas do auditor (ou só da loja filtrada). null = ninguém definiu meta.
+    // Soma das metas mensais das lojas ativas do auditor ou gerente (ou só da loja filtrada). null = ninguém definiu meta.
     private async Task<int?> MetaMensalAsync(Guid usuarioId, Guid? lojaId, CancellationToken ct)
     {
         var q = _db.Lojas.AsNoTracking()
-            .Where(l => l.AuditorUsuarioId == usuarioId && l.StatusLoja && l.MetaMensalNotas != null);
+            .Where(l => (l.AuditorUsuarioId == usuarioId || l.GerenteUsuarioId == usuarioId) && l.StatusLoja && l.MetaMensalNotas != null);
 
         if (lojaId.HasValue) q = q.Where(l => l.LojaId == lojaId.Value);
 
@@ -196,13 +196,13 @@ public class DashboardService
 
     private IQueryable<Comparacao> Comparacoes(Guid usuarioId, Guid? lojaId)
     {
-        var q = _db.Comparacoes.AsNoTracking().Where(c => c.Loja.AuditorUsuarioId == usuarioId);
+        var q = _db.Comparacoes.AsNoTracking().Where(c => c.Loja.AuditorUsuarioId == usuarioId || c.Loja.GerenteUsuarioId == usuarioId);
         return lojaId.HasValue ? q.Where(c => c.LojaId == lojaId.Value) : q;
     }
 
     private IQueryable<Divergencia> Divergencias(Guid usuarioId, Guid? lojaId)
     {
-        var q = _db.Divergencias.AsNoTracking().Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId);
+        var q = _db.Divergencias.AsNoTracking().Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId || d.Comparacao.Loja.GerenteUsuarioId == usuarioId);
         return lojaId.HasValue ? q.Where(d => d.Comparacao.LojaId == lojaId.Value) : q;
     }
 
@@ -211,7 +211,7 @@ public class DashboardService
         if (!lojaId.HasValue) return;
 
         var ok = await _db.Lojas.AnyAsync(
-            l => l.LojaId == lojaId.Value && l.AuditorUsuarioId == usuarioId, ct);
+            l => l.LojaId == lojaId.Value && (l.AuditorUsuarioId == usuarioId || l.GerenteUsuarioId == usuarioId), ct);
 
         if (!ok) throw new DomainException.NaoEncontradoException("Loja não encontrada.");
     }

@@ -17,10 +17,13 @@ public class DivergenciaService
 
     public DivergenciaService(AppDbContext db) => _db = db;
 
+    // Escopo de leitura: lojas em que o usuário é o auditor ou o gerente.
+    // Alterações continuam restritas ao auditor (ver CarregarParaAlterarAsync).
     private IQueryable<Divergencia> DoAuditor(Guid usuarioId) =>
         _db.Divergencias
             .AsNoTracking()
-            .Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId);
+            .Where(d => d.Comparacao.Loja.AuditorUsuarioId == usuarioId
+                     || d.Comparacao.Loja.GerenteUsuarioId == usuarioId);
 
     public async Task<PaginaDto<DivergenciaListaItemDto>> ListarAsync(
         FiltroDivergenciaDto filtro, Guid usuarioId, CancellationToken ct)
@@ -179,7 +182,6 @@ public class DivergenciaService
         return await ObterAsync(id, usuarioId, ct);
     }
 
-    /// <summary>Encerra como justificada (divergência aceita), com a justificativa no histórico.</summary>
     public async Task<DivergenciaDetalheDto> JustificarAsync(long id, Guid usuarioId, string observacao, CancellationToken ct)
     {
         var d = await CarregarParaAlterarAsync(id, usuarioId, ct);
@@ -189,8 +191,7 @@ public class DivergenciaService
         return await ObterAsync(id, usuarioId, ct);
     }
 
-    // Com rastreamento, só de loja ativa do auditor, e com todas as divergências da análise
-    // carregadas para o RecalcularStatus enxergar o conjunto inteiro.
+
     private async Task<Divergencia> CarregarParaAlterarAsync(long id, Guid usuarioId, CancellationToken ct) =>
         await _db.Divergencias
             .Include(x => x.Comparacao).ThenInclude(c => c.Divergencias)

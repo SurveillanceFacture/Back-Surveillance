@@ -10,7 +10,7 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/dashboard")]
-[Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
+[Authorize(Roles = "Auditor,Gerente")]
 public class DashboardController : ControllerBase
 {
     private readonly DashboardService _service;

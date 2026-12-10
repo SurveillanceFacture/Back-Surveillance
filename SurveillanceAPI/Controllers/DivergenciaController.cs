@@ -12,7 +12,8 @@ namespace SurveillanceAPI.Controllers;
 
 [ApiController]
 [Route("api/divergencias")]
-[Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
+
+[Authorize(Roles = "Auditor,Gerente")]
 public class DivergenciaController : ControllerBase
 {
     private readonly DivergenciaService _service;
@@ -41,6 +42,7 @@ public class DivergenciaController : ControllerBase
     }
 
     [HttpPost("{id:long}/revisao")]
+    [Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -51,6 +53,7 @@ public class DivergenciaController : ControllerBase
     }
 
     [HttpPost("{id:long}/resolver")]
+    [Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -62,6 +65,7 @@ public class DivergenciaController : ControllerBase
     }
 
     [HttpPost("{id:long}/justificar")]
+    [Authorize(Roles = nameof(TipoUsuarioEnum.Auditor))]
     [EnableRateLimiting("conciliacao")]
     [ProducesResponseType(typeof(DivergenciaDetalheDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
