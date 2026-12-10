@@ -1,4 +1,3 @@
-using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Options;
@@ -12,6 +11,10 @@ namespace SurveillanceAPI.Applications.Service;
 
 public class AutenticacaoService
 {
+    // Sem 0/O e 1/I para o usuário não errar ao digitar. 32^8 combinações.
+    private const string AlfabetoCodigo = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    private const int TamanhoCodigo = 8;
+
     private readonly IUsuarioRepository _repository;
     private readonly IHashSenha _hasher;
     private readonly IGeradorTokenJwt _tokenGenerator;
@@ -53,16 +56,15 @@ public class AutenticacaoService
                > DateTime.UtcNow - TimeSpan.FromSeconds(_redefinicao.CooldownSegundos))
             return;
 
-        var token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        usuario.GerarTokenRedefinicao(HashToken(token), TimeSpan.FromMinutes(_redefinicao.ValidadeMinutos));
+        var codigo = RandomNumberGenerator.GetString(AlfabetoCodigo, TamanhoCodigo);
+        usuario.GerarTokenRedefinicao(HashCodigo(usuario.UsuarioId, codigo), TimeSpan.FromMinutes(_redefinicao.ValidadeMinutos));
         await _repository.SalvarAsync(ct);
 
-        var link = $"{_redefinicao.UrlBase}?token={Uri.EscapeDataString(token)}";
         var corpo =
             $"Olá, {usuario.NomeUsuario}.\n\n" +
-            "Recebemos um pedido para redefinir a sua senha. Use o link abaixo para criar uma nova:\n\n" +
-            $"{link}\n\n" +
-            $"O link vale por {_redefinicao.ValidadeMinutos} minutos e só pode ser usado uma vez.\n" +
+            "Recebemos um pedido para redefinir a sua senha. Digite o código abaixo na tela de recuperação:\n\n" +
+            $"{codigo}\n\n" +
+            $"O código vale por {_redefinicao.ValidadeMinutos} minutos e só pode ser usado uma vez.\n" +
             "Se você não pediu isso, ignore este e-mail: a sua senha continua a mesma.";
 
         try
@@ -78,17 +80,22 @@ public class AutenticacaoService
 
     public async Task RedefinirComTokenAsync(RedefinirSenhaComTokenDto dto, CancellationToken ct)
     {
-        var usuario = await _repository.ObterPorHashTokenRedefinicaoAsync(HashToken(dto.Token), ct);
+        var email = dto.Email.Trim().ToLowerInvariant();
+        var usuario = await _repository.ObterPorEmailAsync(email, ct);
+        var codigo = dto.Codigo.Trim().ToUpperInvariant();
 
-        if (usuario is null || !usuario.TokenRedefinicaoValido() || !usuario.StatusUsuario)
-            throw new DomainException("Link inválido ou expirado. Solicite uma nova redefinição.");
+        if (usuario is null || !usuario.StatusUsuario || !usuario.TokenRedefinicaoValido()
+            || !CryptographicOperations.FixedTimeEquals(
+                Encoding.UTF8.GetBytes(usuario.HashTokenRedefinicao!),
+                Encoding.UTF8.GetBytes(HashCodigo(usuario.UsuarioId, codigo))))
+            throw new DomainException("Código inválido ou expirado. Solicite um novo.");
 
         usuario.AlterarSenha(_hasher.Hash(dto.NovaSenha)); // também invalida o token (uso único)
         await _repository.SalvarAsync(ct);
     }
 
-    private static string HashToken(string token) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+    private static string HashCodigo(Guid usuarioId, string codigo) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{usuarioId}:{codigo}")));
 
     public async Task<LerLoginDto> LoginAsync(CriarLoginDto dto, CancellationToken ct)
     {
